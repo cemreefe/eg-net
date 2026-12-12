@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="peer-net">
+<meta name="apple-mobile-web-app-title" content="egret">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05060a">
-<title>peer-net — mesh chat for phones</title>
+<title>egret — mesh chat for phones</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -187,6 +187,13 @@
   label.opt input{width:21px; height:21px; margin:1px 0 0; accent-color:var(--acid); flex:0 0 auto}
   .hint{font:400 12.5px/1.65 var(--body); color:var(--dim2); margin:10px 0 0}
   .hint b, .hint strong{color:var(--dim); font-weight:600}
+  details.whatis{margin-top:11px; border:1px solid var(--line); border-radius:14px;
+    padding:11px 13px; background:rgba(255,255,255,.03)}
+  details.whatis summary{font:700 10.5px/1 var(--mono); letter-spacing:.16em;
+    text-transform:uppercase; color:var(--dim2); cursor:pointer; list-style:none}
+  details.whatis summary::before{content:"› "; color:var(--cy)}
+  details.whatis[open] summary{color:var(--cy)}
+  details.whatis .hint{margin-top:9px}
   #myFp{font:700 13px/1 var(--mono); color:var(--cy); align-self:center;
     text-shadow:var(--glow-c); letter-spacing:.04em; white-space:nowrap}
 
@@ -314,7 +321,7 @@
 <div class="blobs" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
 
 <header>
-  <div class="brand"><span class="half">peer</span><span class="sep">·</span><span class="half">net</span></div>
+  <div class="brand" id="brandBar"><span class="half">egret</span></div>
   <span id="status" class="chip">idle</span>
 </header>
 
@@ -347,7 +354,7 @@
     <div class="steps">
       <div class="step"><span class="num">1</span>
         <div class="sc"><div class="tx"><span class="tag">the handshake</span>
-          Trade <b>one text blob</b> per friend through any chat app. That blob is the
+          Send <b>one tap-to-join link</b> per friend through any chat app. That link is the
           entire onboarding — no account, no server, no app store.</div>
         <svg class="flow" viewBox="0 0 340 92" aria-hidden="true">
           <defs><linearGradient id="fg1" x1="0" y1="0" x2="340" y2="0" gradientUnits="userSpaceOnUse">
@@ -359,8 +366,8 @@
           </g>
           <line class="wire" x1="54" y1="45" x2="88" y2="45" stroke="#3de8ff" stroke-width="1.6"/>
           <rect x="92" y="29" width="152" height="32" rx="16" fill="rgba(0,0,0,.45)" stroke="url(#fg1)"/>
-          <text x="168" y="50" text-anchor="middle" fill="#c6ff3d" font-family="ui-monospace,Menlo,monospace" font-size="11">PN2:8f3a…</text>
-          <text x="168" y="76" text-anchor="middle" fill="#78829f" font-family="ui-monospace,Menlo,monospace" font-size="8" letter-spacing="2">ANY CHAT APP</text>
+          <text x="168" y="50" text-anchor="middle" fill="#c6ff3d" font-family="ui-monospace,Menlo,monospace" font-size="11">…/#j=PN2:8f3a…</text>
+          <text x="168" y="76" text-anchor="middle" fill="#78829f" font-family="ui-monospace,Menlo,monospace" font-size="8" letter-spacing="2">TAP TO JOIN</text>
           <line class="wire" x1="248" y1="45" x2="284" y2="45" stroke="#ff3d8f" stroke-width="1.6"/>
           <polygon points="282,40 291,45 282,50" fill="#ff3d8f"/>
           <g>
@@ -423,10 +430,13 @@
   </div>
 
   <div class="panel">
-    <h2>You</h2>
+    <h2>You &amp; your net</h2>
     <div class="row">
-      <input class="nick" id="nickInput" placeholder="nickname…">
+      <input class="nick" id="nickInput" placeholder="your name…">
       <span class="fp" id="myFp"></span>
+    </div>
+    <div class="row" style="margin-top:9px">
+      <input class="nick" id="meshInput" placeholder="name this mesh… (the inviter decides)">
     </div>
     <p class="hint" id="identHint"></p>
   </div>
@@ -439,10 +449,20 @@
     </div>
     <label class="opt">
       <input type="checkbox" id="useStun" checked>
-      <span>Public STUN — needed over the internet (stateless, sees no data)</span>
+      <span><b>Reach friends on other networks</b> (recommended). Uses free public
+      STUN directories — they only tell each phone its own address, and never see
+      messages, files, or who you are. Turn OFF only when everyone shares one Wi-Fi.</span>
     </label>
+    <details class="whatis">
+      <summary>what’s STUN, really?</summary>
+      <p class="hint">Your phone sits behind its router’s firewall (NAT). Before two
+      phones can talk directly, each must learn its own public address — like looking
+      up your own house number. A STUN server is exactly that lookup: one question,
+      one answer, nothing stored, nothing relayed. Everything after that is
+      phone-to-phone, end-to-end encrypted.</p>
+    </details>
     <p class="hint">
-      Trade one text blob per friend through any chat app. Everyone after that
+      Send one <b>tap-to-join link</b> per friend through any chat app. Everyone after that
       meshes automatically: direct channels, relayed delivery, presence, outboxes.
       <b>Add to Home Screen</b> — required on iOS so your identity survives.
     </p>
@@ -457,7 +477,7 @@
     <div class="row" style="margin-top:10px">
       <button class="primary" id="copyHostOffer">Copy</button>
     </div>
-    <p class="hint">Paste it into any chat. One friend per invite.</p>
+    <p class="hint">It’s a link — they tap it and land ready to join. A raw blob works too if a chat app mangles links.</p>
   </div>
   <div class="panel">
     <h2>Step 2 · paste their reply</h2>
@@ -472,7 +492,7 @@
 <!-- ══ JOIN ══════════════════════════════════════════ -->
 <section id="join" class="hidden">
   <div class="panel">
-    <h2>Step 1 · paste their invite</h2>
+    <h2>Step 1 · paste their invite or link</h2>
     <textarea id="joinOffer" class="code" rows="4" placeholder="paste the invite here…"></textarea>
     <div class="row" style="margin-top:10px">
       <button class="primary" id="joinReply">Generate reply</button>
@@ -519,6 +539,17 @@
       <div class="row" style="margin-top:7px">
         <button id="syncBtn" class="small ghost">force outbox sync</button>
       </div>
+    </div>
+    <div class="panel">
+      <h2>Identity on the mesh</h2>
+      <div class="row">
+        <input class="nick" id="pplNick" placeholder="rename yourself…">
+      </div>
+      <div class="row" style="margin-top:9px">
+        <input class="nick" id="pplMesh" placeholder="rename the mesh…">
+      </div>
+      <p class="hint">Renaming is an <b>action on the mesh</b>: your new name floods to
+      everyone, sealed per recipient. Mesh renames follow the newest one.</p>
     </div>
     <div class="panel">
       <h2>Legend</h2>
@@ -581,7 +612,7 @@
 <!-- ══ ACCEPT OVERLAY ═══════════════════════════════ -->
 <div id="overlayAccept" class="hidden">
   <div class="box">
-    <h2>Accept · paste their invite</h2>
+    <h2>Accept · paste their invite or link</h2>
     <textarea id="ovAcceptIn" class="code" rows="4" placeholder="paste their invite here…"></textarea>
     <div class="row" style="margin:10px 0">
       <button class="primary small" id="ovAcceptGen">Generate reply</button>
@@ -685,7 +716,8 @@ const kvSave = (k, v) => kvSet(k, v).catch(() => {});
 
 /* ════════════════ identity + crypto ═══════════════ */
 
-let my = null;             // {id, nick, ecdh:{priv,pub,eJwk,sJwk? no}, ecdsa:{priv,pub}}
+let my = null;             // {id, nick, ecdh:{priv,pub}, ecdsa:{priv,pub}}
+let myMesh = null;         // {name, ts} — the mesh's name, newest rename wins
 let myJwks = null;         // persisted: {e: jwk, s: jwk}
 const keyring = new Map(); // peerId -> {nick, e, s, pinnedAt}  (TOFU-pinned public keys)
 const pairKeys = new Map();// peerId -> AES-GCM key
@@ -713,7 +745,8 @@ async function loadIdentity(){
   };
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', my.ecdh.pub));
   my.id = Array.from(h.slice(0,8)).map(x=>x.toString(16).padStart(2,'0')).join('');
-  $('#nickInput').value = my.nick;
+  const ni = $('#nickInput');
+  if (document.activeElement !== ni && !ni.value) ni.value = my.nick;
   $('#myFp').textContent = '#' + my.id.slice(0,6);
   $('#identHint').textContent =
     'Your identity lives in this device\'s storage. Clearing site data = new identity. ' +
@@ -787,7 +820,13 @@ async function processEnvForMe(fr){
     maybeDial(fr.from);
   }
   const meta = keyring.get(fr.from);
-  if (meta){ meta.lastSeen = Date.now(); if (body.k === 'hello' && body.n) meta.nick = body.n; }
+  if (meta){
+    meta.lastSeen = Date.now();
+    if (body.k === 'hello'){
+      if (body.n) meta.nick = body.n;
+      if (await adoptMesh(body.m, body.mt)) sys('mesh renamed to “' + body.m + '”');
+    }
+  }
   await kvSave('keyring', ringToJSON());
   dispatchBody(fr, body);
 }
@@ -900,7 +939,7 @@ function wireChan(peerId, dc, pc, viaManual){
   if (meta){ meta.lastSeen = Date.now(); }
 }
 function sendHello(peerId, viaManual){
-  makeEnv(peerId, 'hello', {n: my.nick}, null, null, true)
+  makeEnv(peerId, 'hello', helloBody(), null, null, true)
     .then(env => { const ch = channels.get(peerId);
       if (ch && ch.dc.readyState === 'open') ch.dc.send(JSON.stringify(env)); })
     .catch(e => console.warn('hello', e));
@@ -1201,6 +1240,7 @@ setInterval(async () => {
 setInterval(renderPeople, 3000);
 
 function renderPeople(){
+  syncIdentityInputs();
   const rows = [];
   for (const [id, ks] of keyring){
     if (id === my.id) continue;
@@ -1227,6 +1267,47 @@ function renderPeople(){
     channels.size ? 'on' : 'warn');
 }
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ════════════════ mesh identity: naming as mesh actions ═══════════════ */
+
+function helloBody(){
+  return {n: my.nick, m: myMesh ? myMesh.name : null, mt: myMesh ? myMesh.ts : 0};
+}
+function renderBrand(){
+  const b = $('#brandBar');
+  if (myMesh && myMesh.name){
+    b.textContent = '';
+    const s = document.createElement('span');
+    s.className = 'half';
+    s.textContent = myMesh.name;
+    b.appendChild(s);
+  } else {
+    b.innerHTML = '<span class="half">egret</span>';
+  }
+}
+async function setMeshName(name){
+  myMesh = {name, ts: Date.now()};
+  await kvSet('mesh', myMesh);
+  renderBrand();
+}
+async function adoptMesh(m, mt){
+  if (!m || (myMesh && (mt || 0) <= myMesh.ts)) return false;
+  myMesh = {name: m, ts: mt || Date.now()};
+  await kvSet('mesh', myMesh);
+  renderBrand();
+  return true;
+}
+async function floodHello(){
+  for (const id of keyring.keys()){
+    if (id === my.id) continue;
+    try { sendEnv(await makeEnv(id, 'hello', helloBody(), null, null, true)); } catch {}
+  }
+}
+function syncIdentityInputs(){
+  const pn = $('#pplNick'), pm = $('#pplMesh');
+  if (document.activeElement !== pn && pn.value !== my.nick) pn.value = my.nick;
+  if (document.activeElement !== pm && myMesh && pm.value !== myMesh.name) pm.value = myMesh.name;
+}
 
 /* ════════════════ chat UI ═══════════════ */
 
@@ -1355,14 +1436,16 @@ const SITE_HTML = [
   'p{font:11px/1.6 ui-monospace,Menlo,monospace}',
   '</style></head><body>',
   '<p class="sub">live from the mesh</p>',
-  '<h3>group <span>health</span></h3>',
+  '<h3 id="t">group <span>health</span></h3>',
   '<div id="main" class="dim">requesting metrics…</div>',
   '<scr'+'ipt>',
   "  parent.postMessage({topic:'metrics'}, '*');",
   "  onmessage = e => { const d = e.data.metrics; if (!d) return; render(d); };",
+  "  const esc = s => String(s).replace(/[&<>'\\u0022]/g, c => '&#'+c.charCodeAt(0)+';');",
   "  function render(d){",
+  "    document.getElementById('t').innerHTML = esc(d.mesh||'egret')+' <span>health</span>';",
   "    let h = '<table><tr><th>peer</th><th>state</th><th>rtt</th><th>held msgs</th></tr>';",
-  "    d.members.forEach(m => { h += '<tr><td>'+m.n+' <span class=dim>#'+m.id.slice(0,6)+'</span></td>'+",
+  "    d.members.forEach(m => { h += '<tr><td>'+esc(m.n)+' <span class=dim>#'+m.id.slice(0,6)+'</span></td>'+",
   "      '<td class='+(m.direct?'ok':'dim')+'>'+(m.direct?'direct':'routed/off')+'</td>'+",
   "      '<td>'+(m.rtt!=null?m.rtt+' ms':'—')+'</td><td>'+m.held+'</td></tr>'; });",
   "    h += '</table><p class=dim>'+d.counts.copies+' sealed copies made · '+d.counts.envFwd+' relayed frames · '+d.counts.sigFail+' bad sigs</p>';",
@@ -1386,12 +1469,13 @@ window.addEventListener('message', (ev) => {
     members.push({id, n: ks.nick || id.slice(0,6), direct: healthy(ch),
       rtt: ch ? ch.rtt : null, held: outbox.filter(e => e.to === id).length});
   }
-  ev.source.postMessage({metrics: {members, counts, outboxN: outbox.length}}, {targetOrigin:'*'});
+  ev.source.postMessage({metrics: {mesh: myMesh ? myMesh.name : 'egret', members, counts, outboxN: outbox.length}}, {targetOrigin:'*'});
 });
 
 /* debug/test handle */
 window.__pn = () => ({
-  myId: my.id, nick: my.nick,
+  myId: my.id, nick: my.nick, mesh: myMesh,
+  nicks: [...keyring.entries()].map(([id,ks]) => ({id: id.slice(0,6), n: ks.nick})),
   members: [...keyring.keys()].map(id => ({id, direct: channels.has(id)})),
   channels: [...channels.keys()],
   dialPend: [...dialPend.keys()],
@@ -1402,14 +1486,33 @@ window.__pn = () => ({
 
 /* ════════════════ manual invite flows ═══════════════ */
 
+/* invites are links: https://…/#j=PN2… — blob still accepted everywhere */
+function inviteLink(blob){
+  return location.protocol.startsWith('http')
+    ? location.origin + location.pathname + '#j=' + blob
+    : '#j=' + blob;
+}
+
 const encode = (o) => PREFIX + b64e(TE(JSON.stringify(o)));
 const decode = (str) => {
-  const s = String(str||'').trim();
-  if (!s.startsWith(PREFIX)) throw new Error('Not a peer-net invite.');
+  let s = String(str||'').trim();
+  const i = s.indexOf(PREFIX);                 // accept raw blob OR full link
+  if (i < 0) throw new Error('Not an egret invite.');
+  s = s.slice(i).replace(/\s+/g,'');
   const o = JSON.parse(TD(b64d(s.slice(PREFIX.length))));
-  if (!o || (!o.o && !o.a)) throw new Error('Malformed invite.');
+  if (!o || (!o.o && !o.a)) throw new Error('Not an egret invite.');
   return o;
 };
+
+function checkHashInvite(){
+  const m = (location.hash||'').match(/#j=(PN2:[^&\s]*)/);
+  if (!m) return;
+  try { history.replaceState(null,'',location.pathname + location.search); } catch {}
+  show('join');
+  $('#joinOffer').value = m[1];
+  $('#joinReply').click();          // auto-generate the reply — they just send it back
+}
+window.addEventListener('hashchange', checkHashInvite);  // same-tab hash nav doesn't reboot
 
 let pendingInvite = null;   // {pc, dc, peer:null|id}
 
@@ -1421,12 +1524,14 @@ async function makeInvite(){
   await waitGather(pc);
   pendingInvite = {pc, dc};
   return encode({o: pc.localDescription.sdp, id: my.id, n: my.nick,
+    m: myMesh ? myMesh.name : null, mt: myMesh ? myMesh.ts : 0,
     e: b64e(my.ecdh.pub), s: b64e(my.ecdsa.pub)});
 }
 async function completeInvite(answerStr){
   if (!pendingInvite) throw new Error('No pending invite');
-  const o = decode(answerStr);            // {a, id, n, e, s}
+  const o = decode(answerStr);            // {a, id, n, m, mt, e, s}
   purgeStale(o.id);
+  await adoptMesh(o.m, o.mt);
   if (!keyring.has(o.id)){
     keyring.set(o.id, {nick: o.n, e: o.e, s: o.s, pinnedAt: Date.now()});
     await kvSave('keyring', ringToJSON());
@@ -1443,9 +1548,11 @@ function inviteAbort(){
 
 /* home → host */
 async function startHost(){
+  const mname = $('#meshInput').value.trim();
+  if (mname && (!myMesh || myMesh.name !== mname)) await setMeshName(mname);
   show('host'); setStatus('preparing', 'warn');
   try {
-    $('#hostOffer').value = await makeInvite();
+    $('#hostOffer').value = inviteLink(await makeInvite());
     setStatus('waiting', 'warn');
   } catch(e){ setStatus('error','bad'); toast(e.message); }
 }
@@ -1468,6 +1575,7 @@ $('#joinReply').onclick = async () => {
       keyring.set(inv.id, {nick: inv.n, e: inv.e, s: inv.s, pinnedAt: Date.now()});
       await kvSave('keyring', ringToJSON());
     }
+    await adoptMesh(inv.m, inv.mt);   // the inviter names the mesh
     const pc = newPc();
     pc.ondatachannel = (ev) => wireChan(inv.id, ev.channel, pc, true);
     await pc.setRemoteDescription({type:'offer', sdp: inv.o});
@@ -1485,7 +1593,7 @@ $('#joinReply').onclick = async () => {
 /* session invite overlay */
 $('#inviteBtn').onclick = async () => {
   if (pendingInvite){ toast('One invite at a time'); return; }
-  $('#ovOffer').value = await makeInvite();
+  $('#ovOffer').value = inviteLink(await makeInvite());
   $('#ovAnswer').value = '';
   $('#overlay').classList.remove('hidden');
 };
@@ -1505,6 +1613,7 @@ $('#ovAcceptGen').onclick = async () => {
       keyring.set(inv.id, {nick: inv.n, e: inv.e, s: inv.s, pinnedAt: Date.now()});
       await kvSave('keyring', ringToJSON());
     }
+    await adoptMesh(inv.m, inv.mt);
     purgeStale(inv.id);
     const pc = newPc(); pc.__peer = inv.id;
     pc.ondatachannel = (ev) => wireChan(inv.id, ev.channel, pc, false);
@@ -1591,8 +1700,27 @@ $('#nickInput').addEventListener('change', async () => {
   const v = $('#nickInput').value.trim();
   if (!v || v === my.nick) return;
   my.nick = v; await kvSet('nick', v);
-  for (const pid of channels.keys()) sendHello(pid, false);
-  toast('Nickname updated — announced to the mesh');
+  $('#pplNick').value = v;
+  floodHello();
+  toast('Renamed — announced to the mesh');
+});
+
+/* renames are mesh actions: flood from inside the session too */
+$('#pplNick').addEventListener('change', async () => {
+  const v = $('#pplNick').value.trim();
+  if (!v || v === my.nick) return;
+  my.nick = v; await kvSet('nick', v);
+  $('#nickInput').value = v;
+  floodHello();
+  toast('Renamed — flooding the mesh');
+});
+$('#pplMesh').addEventListener('change', async () => {
+  const v = $('#pplMesh').value.trim();
+  if (!v || (myMesh && myMesh.name === v)) return;
+  await setMeshName(v);
+  $('#meshInput').value = v;
+  floodHello();
+  toast('Mesh renamed — flooding');
 });
 
 /* ════════════════ boot ═══════════════ */
@@ -1603,8 +1731,13 @@ $('#nickInput').addEventListener('change', async () => {
     await loadKeyring();
     await loadOutbox();
     await loadDisplayed();
+    myMesh = (await kvGet('mesh')) || null;
+    const mi = $('#meshInput');
+    if (document.activeElement !== mi && !mi.value) mi.value = myMesh ? myMesh.name : '';
+    renderBrand();
     setStatus('ready','on');
     if (outbox.length) sys(outbox.length + ' messages held in your outbox.');
+    checkHashInvite();   // arrived via an invite link → auto-join
   } catch(e){
     setStatus('storage error','bad');
     console.error(e);

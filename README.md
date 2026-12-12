@@ -1,6 +1,7 @@
-# peer-net
+# egret
 
-A serverless, end-to-end encrypted mesh chat for phones. One HTML file.
+A serverless, end-to-end encrypted mesh chat for phones.
+Named for the bird — a flock needs no server, just good formation. One HTML file.
 Android Chrome + iOS Safari. No accounts, no backend, no app store —
 identity, encryption, routing, offline delivery and even "web pages" all
 live inside the app on your phones.
@@ -10,7 +11,8 @@ live inside the app on your phones.
 | Capability | How |
 |---|---|
 | Identity | P-256 keypair per device, stored locally, `#fingerprint` shown |
-| Connect | trade one text blob per friend, through any chat app |
+| Mesh identity | the inviter names the mesh (rides in the invite); renames flood the mesh — your name and the mesh name are **actions on the mesh**, newest rename wins |
+| Connect | send one tap-to-join link per friend (`https://…/#j=PN2…`) — the app auto-joins from it; raw blobs still accepted |
 | Mesh | join once → direct channels to everyone, negotiated *through* the mesh |
 | Group chat | sealed per-recipient copies (pairwise E2E), sender-signed, flooded |
 | Relay | frames for unreachable peers hop through awake friends (TTL 3, dedupe) |
@@ -49,6 +51,14 @@ There is no server, so nothing exists when every phone is asleep.
 
 Two cellular peers behind CGNAT still need a bridging friend or Wi-Fi.
 That's NAT physics; the People panel shows you who bridges whom.
+
+## Naming
+
+**The inviter names themselves and the mesh** at the very first invite
+(home screen inputs). Joiners adopt the mesh name automatically, and
+anyone can rename later from the People tab — renames flood as sealed
+hello envelopes with a monotonic timestamp, so the newest name wins
+without a vote.
 
 ## Known Chromium quirk (worked around, verified)
 
@@ -95,5 +105,8 @@ multi-device identities (one identity = one device), site publishing UI.
 
 ## Debug handle
 
-`window.__pn()` in the console: your id, channels, outbox, counters.
+`window.__pn()` in the console: your id, mesh, channels, outbox, counters.
+
+Wire/storage compat note: the invite prefix stays `PN2:` and IndexedDB stays
+`peernet2` — visible branding is egret, but existing identities survive.
 `
