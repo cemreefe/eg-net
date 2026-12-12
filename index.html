@@ -373,6 +373,11 @@
   <span id="status" class="chip">idle</span>
 </header>
 
+<nav class="row" aria-label="App navigation" style="margin-bottom:16px">
+  <button data-go="mesh" class="primary">My mesh</button>
+  <button data-go="home" class="ghost">Setup &amp; invites</button>
+</nav>
+
 <!-- ══ HOME ═══════════════════════════════════════════ -->
 <section id="home">
   <div class="hero">
@@ -581,6 +586,14 @@
 
 <!-- ══ SESSION ══════════════════════════════════════ -->
 <section id="session" class="hidden">
+  <div class="panel">
+    <p class="kicker">your mesh</p>
+    <h2 id="meshTitle">My mesh</h2>
+    <p class="hint" id="meshSummary" role="status"></p>
+    <p class="hint" id="meshOffline">No live connection. You can see remembered people and queue messages here.
+      To reconnect, create an invite and ask an online friend to accept it in People.
+      Earlier chat history is not saved yet.</p>
+  </div>
   <div class="tabs">
     <button data-tab="chat" class="sel">Chat</button>
     <button data-tab="people">People<span class="dot" id="dotPeople">0</span></button>
@@ -1586,6 +1599,12 @@ function renderPeople(){
     ? 'You know ' + (keyring.size - (keyring.has(my.id) ? 1 : 0)) +
       ' peer' + (keyring.size > 2 ? 's' : '') + ' from before, but you are offline right now.'
     : '';
+  const peerCount = [...keyring.keys()].filter(id => id !== my.id).length;
+  const onlineCount = [...channels.values()].filter(healthy).length;
+  $('#meshTitle').textContent = myMesh?.name || 'My mesh';
+  $('#meshSummary').textContent = peerCount + ' remembered ' + (peerCount === 1 ? 'person' : 'people') +
+    ' · ' + onlineCount + ' directly connected · ' + outbox.length + ' queued copies';
+  $('#meshOffline').classList.toggle('hidden', onlineCount > 0);
   const rows = [];
   for (const [id, ks] of keyring){
     if (id === my.id) continue;
@@ -1606,7 +1625,7 @@ function renderPeople(){
   const el = $('#people');
   el.innerHTML = rows.length ? rows.join('')
     : '<p class="hint" style="margin:0">No one yet — invite friends, they\'ll appear here.</p>';
-  $('#dotPeople').textContent = channels.size;
+  $('#dotPeople').textContent = peerCount;
   if (!inSession && !channels.size) return;   // keep 'waiting'/'handshaking' chips intact
   const held = outbox.filter(e => e.to !== my.id).length;
   setStatus(channels.size ? (channels.size + ' direct · ' + held + ' held') : 'alone',
@@ -2077,6 +2096,12 @@ $('#syncBtn').onclick = () => { for (const pid of channels.keys()) syncOutboxes(
 /* ════════════════ session UI ═══════════════ */
 
 let inSession = false;
+function openMesh(){
+  show('session');
+  const peopleTab = document.querySelector('[data-tab="people"]');
+  peopleTab.click();
+  renderPeople();
+}
 function enterSession(){
   inSession = true;
   show('session'); setStatus('connecting','warn');
@@ -2099,10 +2124,11 @@ function teardown(){
 document.addEventListener('click', (ev) => {
   const go = ev.target.closest('[data-go]');
   if (go){
+    if (go.dataset.go === 'mesh') return openMesh();
     if (go.dataset.go === 'how') return show('how');
     if (go.dataset.go === 'host') return startHost();
     if (go.dataset.go === 'join') return startJoin();
-    if (go.dataset.go === 'home'){ teardown(); show('home'); }
+    if (go.dataset.go === 'home') show('home');
     return;
   }
   const tab = ev.target.closest('[data-tab]');
@@ -2174,6 +2200,7 @@ $('#pplMesh').addEventListener('change', async () => {
     setStatus('ready','on');
     renderPeople();      // show welcome-back guidance immediately after a refresh
     if (outbox.length) sys(outbox.length + ' messages held in your outbox.');
+    if (!location.hash && [...keyring.keys()].some(id => id !== my.id)) openMesh();
     checkHash();         // arrived via an invite or reply link
   } catch(e){
     setStatus('storage error','bad');
