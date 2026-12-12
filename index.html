@@ -886,6 +886,35 @@
   </div>
 </section>
 
+<!-- ══ DELIVERED ══════════════════════════════════ -->
+<section id="delivered" class="hidden">
+  <div class="hero" style="padding-top:40px">
+    <p class="kicker">reply link <b>·</b> delivered</p>
+    <h1 class="display">You're <span class="grad">connected</span></h1>
+    <p class="lede">Their answer reached the eg-net tab that created the invite.
+      <b>Chat, People and Sites live there</b> — switch back to that tab (or the
+      home-screen app) to see your mesh.</p>
+  </div>
+  <div class="panel">
+    <h2>Your mesh is in the other tab</h2>
+    <div class="steps">
+      <div class="step"><span class="num">1</span>
+        <div class="sc"><div class="tx"><span class="tag">chat</span>
+          The <b>Chat</b> tab — messages, group fan-out, files under <b>Files</b>.</div></div></div>
+      <div class="step"><span class="num">2</span>
+        <div class="sc"><div class="tx"><span class="tag">people</span>
+          The <b>People</b> tab — everyone in your mesh, who's direct, who's
+          relayed, and the rename boxes.</div></div></div>
+      <div class="step"><span class="num">3</span>
+        <div class="sc"><div class="tx"><span class="tag">sites</span>
+          The <b>Sites</b> tab — group health, the live dashboard of your mesh.</div></div></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="ghost" data-go="how">📖 how it all works</button>
+    </div>
+  </div>
+</section>
+
 <!-- ══ INVITE OVERLAY ═══════════════════════════════ -->
 <div id="overlay" class="hidden">
   <div class="box">
@@ -960,7 +989,7 @@ function setStatus(text, kind){
   el.className = 'chip' + (kind ? ' ' + kind : '');
 }
 function show(id){
-  for (const n of ['home','host','join','session','how'])
+  for (const n of ['home','host','join','session','how','delivered'])
     $('#' + n).classList.toggle('hidden', n !== id);
   if (id !== 'session') window.scrollTo(0, 0);
 }
@@ -1557,8 +1586,9 @@ function renderPeople(){
   el.innerHTML = rows.length ? rows.join('')
     : '<p class="hint" style="margin:0">No one yet — invite friends, they\'ll appear here.</p>';
   $('#dotPeople').textContent = channels.size;
+  if (!inSession && !channels.size) return;   // keep 'waiting'/'handshaking' chips intact
   const held = outbox.filter(e => e.to !== my.id).length;
-  setStatus(channels.size ? (channels.size + ' direct · ' + held + ' held') : (inSession ? 'alone' : 'idle'),
+  setStatus(channels.size ? (channels.size + ' direct · ' + held + ' held') : 'alone',
     channels.size ? 'on' : 'warn');
 }
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1815,6 +1845,9 @@ function answerChannel(){
     ansBC.onmessage = async (e) => {
       const d = e.data || {};
       if (d.t === 'answer' && pendingInvites.size){
+        let mine = null;
+        try { mine = decode(d.blob); } catch { return; }
+        if (mine.q && !pendingInvites.has(mine.q)) return;   // someone else's invite — stay silent
         let ok = true, err = null;
         try { await completeInvite(d.blob); }
         catch(ex){ ok = false; err = ex.message; }
@@ -1844,7 +1877,10 @@ async function routeAnswerLink(blob){
     setTimeout(() => res(gotAny ? 'bad' : 'none'), 3000);
   });
   ansAckCollect = null;
-  if (verdict === 'ok')         toast('✓ delivered — the invite is completing in your other eg-net tab');
+  if (verdict === 'ok'){
+    show('delivered');
+    toast('✓ delivered — your mesh is live');
+  }
   else if (verdict === 'bad')   toast('That reply didn’t fit any waiting invite — create a fresh invite.');
   else                          toast('No waiting eg-net tab found — open the tab where you created the invite.');
 }
@@ -2113,6 +2149,7 @@ $('#pplMesh').addEventListener('change', async () => {
     const mi = $('#meshInput');
     if (document.activeElement !== mi && !mi.value) mi.value = myMesh ? myMesh.name : '';
     renderBrand();
+    answerChannel();      // listen for reply-link couriers in every tab
     setStatus('ready','on');
     if (outbox.length) sys(outbox.length + ' messages held in your outbox.');
     checkHash();         // arrived via an invite or reply link

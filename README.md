@@ -60,6 +60,14 @@ anyone can rename later from the People tab — renames flood as sealed
 hello envelopes with a monotonic timestamp, so the newest name wins
 without a vote.
 
+## Reply links need the inviting tab open
+
+When a friend taps your invite, their reply is a link (`#r=`). Tapping that
+link opens a courier tab which hands the answer to the tab where you created
+the invite via BroadcastChannel. **Keep that tab open** — if it's gone, the
+courier says so honestly and you'll need a fresh invite. On success the
+courier tab shows a "connected" card pointing you back to your mesh.
+
 ## Known Chromium quirk (worked around, verified)
 
 Reconnecting to a peer who **reloaded their page** — when you have a live
