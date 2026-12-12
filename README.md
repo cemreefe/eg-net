@@ -1,7 +1,7 @@
-# egret
+# eg-net
 
 A serverless, end-to-end encrypted mesh chat for phones.
-Named for the bird — a flock needs no server, just good formation. One HTML file.
+The mesh that lives where your people are. One HTML file.
 Android Chrome + iOS Safari. No accounts, no backend, no app store —
 identity, encryption, routing, offline delivery and even "web pages" all
 live inside the app on your phones.
@@ -108,5 +108,5 @@ multi-device identities (one identity = one device), site publishing UI.
 `window.__pn()` in the console: your id, mesh, channels, outbox, counters.
 
 Wire/storage compat note: the invite prefix stays `PN2:` and IndexedDB stays
-`peernet2` — visible branding is egret, but existing identities survive.
+`peernet2` — visible branding is eg-net, but existing identities survive.
 `

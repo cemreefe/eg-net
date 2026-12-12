@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="egret">
+<meta name="apple-mobile-web-app-title" content="eg-net">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05060a">
-<title>egret — mesh chat for phones</title>
+<title>eg-net — mesh chat for phones</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -369,7 +369,7 @@
 <div class="blobs" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
 
 <header>
-  <div class="brand" id="brandBar"><span class="half">egret</span></div>
+  <div class="brand" id="brandBar"><span class="half">eg-net</span></div>
   <span id="status" class="chip">idle</span>
 </header>
 
@@ -532,7 +532,9 @@
     <div class="row" style="margin-top:10px">
       <button class="primary" id="copyHostOffer">Copy</button>
     </div>
-    <p class="hint">It’s a link — they tap it and land ready to join. A raw blob works too if a chat app mangles links.</p>
+    <p class="hint">Each link is <b>single-use</b> — one person taps it, one connection. But create
+    as many as you like: every waiting invite has its own ID, and they can all be
+    outstanding at once. A raw blob works too if a chat app mangles links.</p>
   </div>
   <div class="panel">
     <h2>Step 2 · paste their reply</h2>
@@ -653,7 +655,7 @@
     <button class="ghost small" data-go="home">← back</button>
     <span class="kicker">the full story · dumbed down</span>
   </div>
-  <h1 class="howtitle">How egret<br><span class="grad">actually works</span></h1>
+  <h1 class="howtitle">How eg-net<br><span class="grad">actually works</span></h1>
 
   <div class="panel chapter">
     <div class="chnum">01</div>
@@ -694,7 +696,7 @@
   <div class="panel chapter">
     <div class="chnum">02</div>
     <h3>You are two keys</h3>
-    <div class="callout">The first time you open egret, your phone invents an
+    <div class="callout">The first time you open eg-net, your phone invents an
     identity out of thin air: two keys, mathematically welded together.</div>
     <p>The <b>public key</b> is your <b>name tag</b> — anyone may read it, and it’s
     how friends recognise you. The <b>private key</b> is your <b>pen</b> — it signs
@@ -703,7 +705,7 @@
     “yes, that’s really you” by comparing it in person or by voice.</p>
     <p>No account means nothing to hack and nothing to leak. It also means
     <b>no “forgot password.”</b> Your identity lives in this phone’s browser
-    storage — which is why you should <b>add egret to your home screen</b>:
+    storage — which is why you should <b>add eg-net to your home screen</b>:
     installed apps keep their storage; stray browser tabs can get cleaned out.</p>
     <p class="tlr">the one-line version: <b>keys, not accounts. Lose the keys, lose the name.</b></p>
   </div>
@@ -751,7 +753,7 @@
     <h3>One link is the whole handshake</h3>
     <div class="callout">The invite link isn’t a URL to a website — it’s a complete
     introduction: “hi, I’m exactly this key, here’s a connection request.”</div>
-    <p>Your friend taps it and egret opens already filled in — their phone sends
+    <p>Your friend taps it and eg-net opens already filled in — their phone sends
     back one reply blob, you paste it, and from that moment the two phones are
     <b>married</b>: an encrypted pipe exists between them that nobody else can read.</p>
     <p class="tlr">the one-line version: <b>one tap, one paste, married.</b></p>
@@ -832,7 +834,7 @@
   <div class="panel chapter">
     <div class="chnum">10</div>
     <h3>Sites in a jar</h3>
-    <div class="callout">“Sites” are tiny web pages that live inside egret —
+    <div class="callout">“Sites” are tiny web pages that live inside eg-net —
     like <b>group health</b>, the live dashboard of your mesh.</div>
     <p>They run in a sandbox — a jar with no lid they can open: they can draw
     and calculate, but they cannot touch the app, your storage, or the internet.
@@ -844,7 +846,7 @@
 
   <div class="panel chapter">
     <div class="chnum">11</div>
-    <h3>What egret cannot do</h3>
+    <h3>What eg-net cannot do</h3>
     <div class="callout">Honest limits, so you never get surprised by them.</div>
     <ul>
       <li><b>Dead hours.</b> Everyone asleep = nothing flows. No server means no overnight queue.</li>
@@ -891,6 +893,7 @@
     <textarea id="ovOffer" class="code" readonly rows="4"></textarea>
     <div class="row" style="margin:10px 0 16px">
       <button class="primary small" id="ovCopy">Copy</button>
+      <button class="ghost small" id="ovAnother">＋ another</button>
       <button class="ghost small" id="ovCancel">Cancel</button>
     </div>
     <h2>Invite · step 2 · paste their reply</h2>
@@ -1574,7 +1577,7 @@ function renderBrand(){
     s.textContent = myMesh.name;
     b.appendChild(s);
   } else {
-    b.innerHTML = '<span class="half">egret</span>';
+    b.innerHTML = '<span class="half">eg-net</span>';
   }
 }
 async function setMeshName(name){
@@ -1735,7 +1738,7 @@ const SITE_HTML = [
   "  onmessage = e => { const d = e.data.metrics; if (!d) return; render(d); };",
   "  const esc = s => String(s).replace(/[&<>'\\u0022]/g, c => '&#'+c.charCodeAt(0)+';');",
   "  function render(d){",
-  "    document.getElementById('t').innerHTML = esc(d.mesh||'egret')+' <span>health</span>';",
+  "    document.getElementById('t').innerHTML = esc(d.mesh||'eg-net')+' <span>health</span>';",
   "    let h = '<table><tr><th>peer</th><th>state</th><th>rtt</th><th>held msgs</th></tr>';",
   "    d.members.forEach(m => { h += '<tr><td>'+esc(m.n)+' <span class=dim>#'+m.id.slice(0,6)+'</span></td>'+",
   "      '<td class='+(m.direct?'ok':'dim')+'>'+(m.direct?'direct':'routed/off')+'</td>'+",
@@ -1761,7 +1764,7 @@ window.addEventListener('message', (ev) => {
     members.push({id, n: ks.nick || id.slice(0,6), direct: healthy(ch),
       rtt: ch ? ch.rtt : null, held: outbox.filter(e => e.to === id).length});
   }
-  ev.source.postMessage({metrics: {mesh: myMesh ? myMesh.name : 'egret', members, counts, outboxN: outbox.length}}, {targetOrigin:'*'});
+  ev.source.postMessage({metrics: {mesh: myMesh ? myMesh.name : 'eg-net', members, counts, outboxN: outbox.length}}, {targetOrigin:'*'});
 });
 
 /* debug/test handle */
@@ -1789,12 +1792,81 @@ const encode = (o) => PREFIX + b64e(TE(JSON.stringify(o)));
 const decode = (str) => {
   let s = String(str||'').trim();
   const i = s.indexOf(PREFIX);                 // accept raw blob OR full link
-  if (i < 0) throw new Error('Not an egret invite.');
+  if (i < 0) throw new Error('Not an eg-net invite.');
   s = s.slice(i).replace(/\s+/g,'');
   const o = JSON.parse(TD(b64d(s.slice(PREFIX.length))));
-  if (!o || (!o.o && !o.a)) throw new Error('Not an egret invite.');
+  if (!o || (!o.o && !o.a)) throw new Error('Not an eg-net invite.');
   return o;
 };
+
+/* replies are links too: https://…/#r=PN2… — the tapped tab acts as a courier
+   and delivers the answer to the inviter's waiting tab over BroadcastChannel */
+function inviteReplyLink(blob){
+  return location.protocol.startsWith('http')
+    ? location.origin + location.pathname + '#r=' + blob
+    : '#r=' + blob;
+}
+
+let ansBC = null, ansAckCollect = null;
+function answerChannel(){
+  if (typeof BroadcastChannel === 'undefined') return null;
+  if (!ansBC){
+    ansBC = new BroadcastChannel('eg-net');
+    ansBC.onmessage = async (e) => {
+      const d = e.data || {};
+      if (d.t === 'answer' && pendingInvites.size){
+        let ok = true, err = null;
+        try { await completeInvite(d.blob); }
+        catch(ex){ ok = false; err = ex.message; }
+        if (ok){
+          $('#overlay').classList.add('hidden');
+          toast('Connected — your friend tapped their reply link');
+        }
+        try { ansBC.postMessage({t:'answer-ack', ok, err}); } catch {}
+      } else if (d.t === 'answer-ack' && ansAckCollect){
+        ansAckCollect(d);
+      }
+    };
+  }
+  return ansBC;
+}
+
+async function routeAnswerLink(blob){
+  const bc = answerChannel();
+  if (!bc){
+    toast('This reply needs the eg-net tab that created the invite — paste it there.');
+    return;
+  }
+  const verdict = await new Promise(res => {
+    let gotAny = false;
+    ansAckCollect = (d) => { gotAny = true; if (d.ok) res('ok'); };
+    try { bc.postMessage({t:'answer', blob}); } catch { res('none'); return; }
+    setTimeout(() => res(gotAny ? 'bad' : 'none'), 3000);
+  });
+  ansAckCollect = null;
+  if (verdict === 'ok')         toast('✓ delivered — the invite is completing in your other eg-net tab');
+  else if (verdict === 'bad')   toast('That reply didn’t fit any waiting invite — create a fresh invite.');
+  else                          toast('No waiting eg-net tab found — open the tab where you created the invite.');
+}
+
+async function checkHashAnswer(){
+  const m = (location.hash||'').match(/#r=(PN2:[^&\s]*)/);
+  if (!m) return false;
+  try { history.replaceState(null,'',location.pathname + location.search); } catch {}
+  const blob = m[1];
+  if (pendingInvites.size){      // same tab that created the invite
+    try { await completeInvite(blob); toast('Connected — reply link accepted'); }
+    catch(e){ toast(e.message); }
+    return true;
+  }
+  await routeAnswerLink(blob); // different tab → courier it to the waiting one
+  return true;
+}
+
+async function checkHash(){
+  if (await checkHashAnswer()) return;   // reply link → route to the waiting tab
+  checkHashInvite();                     // invite link → auto-join
+}
 
 function checkHashInvite(){
   const m = (location.hash||'').match(/#j=(PN2:[^&\s]*)/);
@@ -1804,24 +1876,31 @@ function checkHashInvite(){
   $('#joinOffer').value = m[1];
   $('#joinReply').click();          // auto-generate the reply — they just send it back
 }
-window.addEventListener('hashchange', checkHashInvite);  // same-tab hash nav doesn't reboot
+window.addEventListener('hashchange', checkHash);  // same-tab hash nav doesn't reboot
 
-let pendingInvite = null;   // {pc, dc, peer:null|id}
+const pendingInvites = new Map();  // inviteId (q) -> {pc, dc}; many can wait at once
+let lastInviteId = null;           // the overlay's cancel targets the newest
 
 async function makeInvite(){
+  const q = randHex(8);
   const pc = newPc();
   const dc = pc.createDataChannel('pn2');
   const off = await pc.createOffer();
   await pc.setLocalDescription(off);
   await waitGather(pc);
-  pendingInvite = {pc, dc};
-  return encode({o: pc.localDescription.sdp, id: my.id, n: my.nick,
+  pendingInvites.set(q, {pc, dc});
+  lastInviteId = q;
+  return encode({q, o: pc.localDescription.sdp, id: my.id, n: my.nick,
     m: myMesh ? myMesh.name : null, mt: myMesh ? myMesh.ts : 0,
     e: b64e(my.ecdh.pub), s: b64e(my.ecdsa.pub)});
 }
 async function completeInvite(answerStr){
-  if (!pendingInvite) throw new Error('No pending invite');
-  const o = decode(answerStr);            // {a, id, n, m, mt, e, s}
+  const o = decode(answerStr);            // {q, a, id, n, m, mt, e, s}
+  let pendId = o.q;
+  if (!pendId && pendingInvites.size === 1) pendId = [...pendingInvites.keys()][0];  // legacy blob
+  const pend = pendId ? pendingInvites.get(pendId) : null;
+  if (!pend) throw new Error('No matching invite \u2014 ask for a fresh link');
+  pendingInvites.delete(pendId);
   purgeStale(o.id);
   await adoptMesh(o.m, o.mt);
   if (!keyring.has(o.id)){
@@ -1829,13 +1908,12 @@ async function completeInvite(answerStr){
     await kvSave('keyring', ringToJSON());
     broadcastIntro(o.id);                 // tell the mesh about the newcomer
   }
-  wireChan(o.id, pendingInvite.dc, pendingInvite.pc, false);
-  await pendingInvite.pc.setRemoteDescription({type:'answer', sdp: o.a});
-  pendingInvite = null;
+  wireChan(o.id, pend.dc, pend.pc, false);
+  await pend.pc.setRemoteDescription({type:'answer', sdp: o.a});
 }
 function inviteAbort(){
-  try { pendingInvite?.pc.close(); } catch {}
-  pendingInvite = null;
+  for (const [,p] of pendingInvites){ try{ p.pc.close(); }catch{} }
+  pendingInvites.clear();
 }
 
 /* home → host */
@@ -1874,8 +1952,8 @@ $('#joinReply').onclick = async () => {
     const ans = await pc.createAnswer();
     await pc.setLocalDescription(ans);
     await waitGather(pc);
-    $('#joinAnswer').value = encode({a: pc.localDescription.sdp, id: my.id, n: my.nick,
-      e: b64e(my.ecdh.pub), s: b64e(my.ecdsa.pub)});
+    $('#joinAnswer').value = inviteReplyLink(encode({q: inv.q, a: pc.localDescription.sdp, id: my.id, n: my.nick,
+      e: b64e(my.ecdh.pub), s: b64e(my.ecdsa.pub)}));
     $('#joinOutPanel').classList.remove('hidden');
     setStatus('handshaking','warn');
     newcomerUntil = Date.now() + 60000;   // newcomer: answer dials, don't initiate
@@ -1884,7 +1962,6 @@ $('#joinReply').onclick = async () => {
 
 /* session invite overlay */
 $('#inviteBtn').onclick = async () => {
-  if (pendingInvite){ toast('One invite at a time'); return; }
   $('#ovOffer').value = inviteLink(await makeInvite());
   $('#ovAnswer').value = '';
   $('#overlay').classList.remove('hidden');
@@ -1913,8 +1990,8 @@ $('#ovAcceptGen').onclick = async () => {
     const ans = await pc.createAnswer();
     await pc.setLocalDescription(ans);
     await waitGather(pc);
-    $('#ovAcceptOut').value = encode({a: pc.localDescription.sdp, id: my.id, n: my.nick,
-      e: b64e(my.ecdh.pub), s: b64e(my.ecdsa.pub)});
+    $('#ovAcceptOut').value = inviteReplyLink(encode({q: inv.q, a: pc.localDescription.sdp, id: my.id, n: my.nick,
+      e: b64e(my.ecdh.pub), s: b64e(my.ecdsa.pub)}));
     $('#ovAcceptOut').classList.remove('hidden');
     toast('Send this back to them');
   } catch(e){ toast(e.message); }
@@ -1922,7 +1999,15 @@ $('#ovAcceptGen').onclick = async () => {
 $('#ovAcceptCopy').onclick = () => copyField($('#ovAcceptOut'));
 $('#ovAcceptClose').onclick = () => $('#overlayAccept').classList.add('hidden');
 $('#ovCopy').onclick = () => copyField($('#ovOffer'));
-$('#ovCancel').onclick = () => { inviteAbort(); $('#overlay').classList.add('hidden'); };
+$('#ovAnother').onclick = async () => {
+  $('#ovOffer').value = inviteLink(await makeInvite());
+  $('#ovAnswer').value = '';
+};
+$('#ovCancel').onclick = () => {
+  const p = pendingInvites.get(lastInviteId);
+  if (p){ try{ p.pc.close(); }catch{} pendingInvites.delete(lastInviteId); }
+  $('#overlay').classList.add('hidden');
+};
 $('#ovConnect').onclick = async () => {
   try {
     await completeInvite($('#ovAnswer').value);
@@ -2030,7 +2115,7 @@ $('#pplMesh').addEventListener('change', async () => {
     renderBrand();
     setStatus('ready','on');
     if (outbox.length) sys(outbox.length + ' messages held in your outbox.');
-    checkHashInvite();   // arrived via an invite link → auto-join
+    checkHash();         // arrived via an invite or reply link
   } catch(e){
     setStatus('storage error','bad');
     console.error(e);
