@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="peer-net">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0d10">
+<title>peer-net</title>
+<style>
+  :root{
+    --bg:#0b0d10; --panel:#14181d; --panel2:#1b2027; --line:#252c35;
+    --fg:#e6edf3; --dim:#8b949e; --ok:#3fb950; --warn:#d29922; --bad:#f85149;
+    --accent:#4a9eff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);
+    font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-text-size-adjust:100%}
+  body{padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px)}
+  header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.2px}
+  .chip{margin-left:auto;font-size:11px;padding:4px 9px;border-radius:99px;
+    background:var(--panel2);color:var(--dim);border:1px solid var(--line);
+    white-space:nowrap;font-variant-numeric:tabular-nums}
+  .chip.on{color:var(--ok);border-color:#1f4429;background:#0f1d13}
+  .chip.warn{color:var(--warn);border-color:#3d3115;background:#1c1710}
+  .chip.bad{color:var(--bad);border-color:#44201d;background:#1d1111}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:14px;margin-bottom:12px}
+  .panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.7px;
+    color:var(--dim);margin:0 0 10px;font-weight:600}
+  .row{display:flex;gap:9px}
+  .row>*{flex:1}
+  button{font:inherit;font-weight:600;font-size:15px;padding:13px 14px;border-radius:11px;
+    border:1px solid var(--line);background:var(--panel2);color:var(--fg);cursor:pointer;
+    min-height:48px;transition:filter .12s,opacity .12s}
+  button:active{filter:brightness(1.35)}
+  button:disabled{opacity:.4}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#04101f}
+  button.ghost{background:transparent}
+  button.small{min-height:40px;font-size:13px;padding:8px 12px;flex:0 0 auto}
+  textarea{width:100%;font:12px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;
+    background:#0a0c0f;color:var(--fg);border:1px solid var(--line);border-radius:11px;
+    padding:11px;resize:vertical;-webkit-appearance:none}
+  textarea:focus{outline:none;border-color:var(--accent)}
+  .code{min-height:76px}
+  label.opt{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--dim);
+    margin-top:12px;cursor:pointer}
+  label.opt input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+  .hint{font-size:12px;color:var(--dim);margin:8px 0 0;line-height:1.4}
+  #log{height:34vh;min-height:150px;overflow-y:auto;display:flex;flex-direction:column;
+    gap:7px;-webkit-overflow-scrolling:touch}
+  .msg{max-width:86%;padding:8px 12px;border-radius:13px;font-size:14px;
+    word-break:break-word;white-space:pre-wrap}
+  .msg.me{align-self:flex-end;background:#1d3a5f;border-bottom-right-radius:4px}
+  .msg.them{align-self:flex-start;background:var(--panel2);border-bottom-left-radius:4px}
+  .msg.sys{align-self:center;background:transparent;color:var(--dim);font-size:12px;padding:2px 0}
+  .msg .who{display:block;font-size:10px;color:var(--dim);margin-bottom:2px}
+  .msg.queued{opacity:.75;border:1px dashed var(--warn)}
+  .composer{display:flex;gap:8px;margin-top:10px}
+  .composer input{flex:1;font:inherit;font-size:15px;padding:12px 13px;border-radius:11px;
+    background:#0a0c0f;border:1px solid var(--line);color:var(--fg);-webkit-appearance:none}
+  .composer input:focus{outline:none;border-color:var(--accent)}
+  .composer button{padding:12px 16px;min-width:56px}
+  .tbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    padding:11px 13px;border-radius:11px;border:1px dashed var(--line);background:transparent;
+    color:var(--dim);font-size:13px;font-weight:600;cursor:pointer;flex:1}
+  #xfer{display:flex;flex-direction:column;gap:8px;margin-top:11px}
+  .x{background:var(--panel2);border-radius:10px;padding:9px 11px;font-size:12px}
+  .x .n{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .x .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg)}
+  .x .pc{color:var(--dim);font-variant-numeric:tabular-nums;flex-shrink:0}
+  .bar{height:4px;background:#0a0c0f;border-radius:99px;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;background:var(--accent);
+    transition:width .15s linear}
+  .bar.done > i{background:var(--ok)}
+  .bar.fail > i{background:var(--bad);width:100%!important}
+  .x a{color:var(--accent);text-decoration:none;font-weight:600}
+  .hidden{display:none!important}
+  .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);
+    transform:translate(-50%,20px);background:#e6edf3;color:#0b0d10;font-size:13px;
+    font-weight:650;padding:9px 18px;border-radius:99px;opacity:0;pointer-events:none;
+    transition:opacity .18s,transform .18s;z-index:99}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  /* tabs */
+  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tabs button{flex:1;min-height:42px;font-size:14px;padding:9px 6px;
+    border-radius:10px;background:var(--panel);color:var(--dim)}
+  .tabs button.sel{background:var(--accent);border-color:var(--accent);color:#04101f}
+  .tabs button .dot{display:inline-block;min-width:16px;padding:0 4px;margin-left:4px;
+    font-size:10px;background:rgba(0,0,0,.25);border-radius:99px}
+  /* people */
+  .prow{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}
+  .prow:last-child{border-bottom:0}
+  .prow .nm{flex:1;min-width:0}
+  .prow .nm b{font-weight:600}
+  .prow .fp{color:var(--dim);font-size:11px;font-family:ui-monospace,Menlo,monospace}
+  .st{font-size:11px;padding:3px 8px;border-radius:99px;border:1px solid var(--line);
+    color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .st.on{color:var(--ok);border-color:#1f4429;background:#0f1d13}
+  .st.via{color:var(--warn);border-color:#3d3115;background:#1c1710}
+  .st.off{color:var(--dim)}
+  .st.bad{color:var(--bad);border-color:#44201d;background:#1d1111}
+  input.nick{font:inherit;font-size:14px;padding:9px 11px;border-radius:10px;flex:1;
+    background:#0a0c0f;border:1px solid var(--line);color:var(--fg);-webkit-appearance:none;min-width:0}
+  /* overlay */
+  #overlay{position:fixed;inset:0;background:rgba(5,7,9,.86);z-index:50;
+    display:flex;align-items:center;justify-content:center;padding:16px}
+  #overlay .box{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--line);
+    border-radius:16px;padding:16px}
+  #overlay h2{font-size:13px;text-transform:uppercase;letter-spacing:.7px;color:var(--dim);
+    margin:0 0 10px;font-weight:600}
+  /* sites */
+  #siteView{border:1px solid var(--line);border-radius:12px;background:#0a0c0f;
+    width:100%;height:52vh;min-height:260px}
+  table{border-collapse:collapse;font-size:12px}
+  td,th{border:1px solid #2a323d;padding:4px 8px;text-align:left}
+  th{color:var(--dim);font-weight:600}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>peer-net</h1>
+  <span id="status" class="chip">idle</span>
+</header>
+
+<!-- ══ HOME ═══════════════════════════════════════════ -->
+<section id="home">
+  <div class="panel">
+    <h2>you</h2>
+    <div class="row">
+      <input class="nick" id="nickInput" placeholder="nickname…">
+      <span class="fp" id="myFp" style="align-self:center"></span>
+    </div>
+    <p class="hint" id="identHint"></p>
+  </div>
+  <div class="panel">
+    <h2>Start</h2>
+    <div class="row">
+      <button class="primary" data-go="host">Create invite</button>
+      <button data-go="join">Join with invite</button>
+    </div>
+    <label class="opt">
+      <input type="checkbox" id="useStun" checked>
+      <span>Public STUN — needed over the internet (stateless, sees no data)</span>
+    </label>
+    <p class="hint">
+      No accounts, no servers. Trade one text blob per friend through any chat.
+      Members then mesh automatically: everyone gets a direct channel, messages
+      relay through awake friends, and offline friends get messages from outboxes
+      carried by whoever is awake. Install to your home screen — storage survives.
+    </p>
+  </div>
+</section>
+
+<!-- ══ HOST ══════════════════════════════════════════ -->
+<section id="host" class="hidden">
+  <div class="panel">
+    <h2>Step 1 · send this invite</h2>
+    <textarea id="hostOffer" class="code" readonly rows="4"></textarea>
+    <div class="row" style="margin-top:9px">
+      <button class="primary" id="copyHostOffer">Copy</button>
+    </div>
+    <p class="hint">Paste into any chat. One friend per invite.</p>
+  </div>
+  <div class="panel">
+    <h2>Step 2 · paste their reply</h2>
+    <textarea id="hostAnswer" class="code" rows="4" placeholder="paste the reply here…"></textarea>
+    <div class="row" style="margin-top:9px">
+      <button class="primary" id="hostConnect">Connect</button>
+      <button class="ghost" data-go="home">Cancel</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══ JOIN ══════════════════════════════════════════ -->
+<section id="join" class="hidden">
+  <div class="panel">
+    <h2>Step 1 · paste their invite</h2>
+    <textarea id="joinOffer" class="code" rows="4" placeholder="paste the invite here…"></textarea>
+    <div class="row" style="margin-top:9px">
+      <button class="primary" id="joinReply">Generate reply</button>
+      <button class="ghost" data-go="home">Cancel</button>
+    </div>
+  </div>
+  <div class="panel hidden" id="joinOutPanel">
+    <h2>Step 2 · send this back</h2>
+    <textarea id="joinAnswer" class="code" readonly rows="4"></textarea>
+    <div class="row" style="margin-top:9px">
+      <button class="primary" id="copyJoinAnswer">Copy</button>
+    </div>
+    <p class="hint">Waiting for them to connect…</p>
+  </div>
+</section>
+
+<!-- ══ SESSION ══════════════════════════════════════ -->
+<section id="session" class="hidden">
+  <div class="tabs">
+    <button data-tab="chat" class="sel">Chat</button>
+    <button data-tab="people">People<span class="dot" id="dotPeople">0</span></button>
+    <button data-tab="files">Files</button>
+    <button data-tab="sites">Sites</button>
+  </div>
+
+  <div id="tab-chat">
+    <div class="panel">
+      <div id="log"></div>
+      <div class="composer">
+        <input id="msgInput" placeholder="message…" autocomplete="off">
+        <button class="primary" id="sendMsg">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-people" class="hidden">
+    <div class="panel">
+      <h2>People</h2>
+      <div id="people"></div>
+      <div class="row" style="margin-top:12px">
+        <button id="inviteBtn" class="small">＋ invite a friend</button>
+        <button id="acceptBtn" class="small">⇄ accept their invite</button>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button id="syncBtn" class="small ghost">force outbox sync</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Legend</h2>
+      <p class="hint" style="margin-top:0">
+        <span class="st on">direct · 38 ms</span> live channel to that phone &nbsp;
+        <span class="st via">via ayşe</span> second-hand presence — a friend is
+        connected to them &nbsp; <span class="st off">offline · 3 h</span> last
+        heard from directly.
+      </p>
+    </div>
+  </div>
+
+  <div id="tab-files" class="hidden">
+    <div class="panel">
+      <h2>Files</h2>
+      <div class="row">
+        <label class="tbtn">
+          ＋ Send files
+          <input type="file" id="fileInput" multiple class="hidden">
+        </label>
+        <button class="ghost" id="reset" style="flex:0 0 auto">Close</button>
+      </div>
+      <div id="xfer"></div>
+      <p class="hint">Direct channels only — phones must be co-awake. A copy goes
+      to every connected member.</p>
+    </div>
+  </div>
+
+  <div id="tab-sites" class="hidden">
+    <div class="panel">
+      <h2>Sites</h2>
+      <div class="row" style="margin-bottom:10px">
+        <button id="loadSite" class="small">group health (built-in)</button>
+      </div>
+      <iframe id="siteView" sandbox="allow-scripts"></iframe>
+      <p class="hint">Mesh pages run sandboxed: scripts execute, but they cannot
+      touch this app, your storage, or the network — only whitelisted data topics.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ INVITE OVERLAY ═══════════════════════════════ -->
+<div id="overlay" class="hidden">
+  <div class="box">
+    <h2>Invite · step 1</h2>
+    <textarea id="ovOffer" class="code" readonly rows="4"></textarea>
+    <div class="row" style="margin:9px 0 14px">
+      <button class="primary small" id="ovCopy">Copy</button>
+      <button class="ghost small" id="ovCancel">Cancel</button>
+    </div>
+    <h2>Invite · step 2 · paste their reply</h2>
+    <textarea id="ovAnswer" class="code" rows="4" placeholder="paste the reply here…"></textarea>
+    <div class="row" style="margin-top:9px">
+      <button class="primary small" id="ovConnect">Connect</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ACCEPT OVERLAY ═════════════════════════════ -->
+<div id="overlayAccept" class="hidden">
+  <div class="box">
+    <h2>Accept · paste their invite</h2>
+    <textarea id="ovAcceptIn" class="code" rows="4" placeholder="paste their invite here…"></textarea>
+    <div class="row" style="margin:9px 0">
+      <button class="primary small" id="ovAcceptGen">Generate reply</button>
+      <button class="ghost small" id="ovAcceptClose">Close</button>
+    </div>
+    <h2>Send this back</h2>
+    <textarea id="ovAcceptOut" class="code hidden" readonly rows="4"></textarea>
+    <div class="row" style="margin-top:9px">
+      <button class="primary small hidden" id="ovAcceptCopy">Copy</button>
+    </div>
+    <p class="hint">They paste it into their “Connect” box. Useful when a friend
+    reloads the app and comes back — they create the invite, you accept.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ════════════════ utils ═══════════════ */
+
+const $ = (s) => document.querySelector(s);
+const TE = (s) => new TextEncoder().encode(s);
+const TD = (u8) => new TextDecoder().decode(u8);
+const PREFIX = 'PN2:';
+const HOP = 3;
+const TTL_MS = 7 * 24 * 3600 * 1000;
+const CHUNK = 16 * 1024;
+
+function b64e(buf){
+  const u = new Uint8Array(buf); let s = '';
+  for (let i=0;i<u.length;i+=0x8000) s += String.fromCharCode.apply(null, u.subarray(i,i+0x8000));
+  return btoa(s);
+}
+const b64d = (s) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const randHex = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)))
+  .map(x => x.toString(16).padStart(2,'0')).join('');
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+let toastTimer;
+function toast(text){
+  const t = $('#toast'); t.textContent = text; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1700);
+}
+function setStatus(text, kind){
+  const el = $('#status'); el.textContent = text;
+  el.className = 'chip' + (kind ? ' ' + kind : '');
+}
+function show(id){
+  for (const n of ['home','host','join','session'])
+    $('#' + n).classList.toggle('hidden', n !== id);
+  if (id !== 'session') window.scrollTo(0, 0);
+}
+async function copyField(el){
+  const v = el.value;
+  try { await navigator.clipboard.writeText(v); toast('Copied'); }
+  catch {
+    el.removeAttribute('readonly'); el.focus(); el.select();
+    try { document.execCommand('copy'); toast('Copied'); }
+    catch { toast('Select and copy manually'); }
+    el.setAttribute('readonly','');
+  }
+}
+const fmtTime = (ms) => {
+  const m = Math.round(ms/60000);
+  if (m < 1) return 'now';
+  if (m < 60) return m + ' m';
+  const h = Math.round(m/60);
+  if (h < 48) return h + ' h';
+  return Math.round(h/24) + ' d';
+};
+
+/* ════════════════ storage (IndexedDB kv) ═══════════════ */
+
+function idbOpen(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('peernet2', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function kvGet(k){
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const t = db.transaction('kv').objectStore('kv').get(k);
+    t.onsuccess = () => res(t.result); t.onerror = () => rej(t.error);
+  });
+}
+async function kvSet(k, v){
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const t = db.transaction('kv','readwrite').objectStore('kv').put(v, k);
+    t.onsuccess = () => res(); t.onerror = () => rej(t.error);
+  });
+}
+const kvSave = (k, v) => kvSet(k, v).catch(() => {});
+
+/* ════════════════ identity + crypto ═══════════════ */
+
+let my = null;             // {id, nick, ecdh:{priv,pub,eJwk,sJwk? no}, ecdsa:{priv,pub}}
+let myJwks = null;         // persisted: {e: jwk, s: jwk}
+const keyring = new Map(); // peerId -> {nick, e, s, pinnedAt}  (TOFU-pinned public keys)
+const pairKeys = new Map();// peerId -> AES-GCM key
+const signPubs = new Map();// peerId -> imported ECDSA pubkey
+
+async function loadIdentity(){
+  myJwks = await kvGet('jwks');
+  if (!myJwks || !myJwks.ePub || !myJwks.sPub){
+    const e = await crypto.subtle.generateKey({name:'ECDH', namedCurve:'P-256'}, true, ['deriveBits']);
+    const s = await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'}, true, ['sign','verify']);
+    myJwks = {
+      e:  await crypto.subtle.exportKey('jwk', e.privateKey),
+      s:  await crypto.subtle.exportKey('jwk', s.privateKey),
+      ePub: b64e(await crypto.subtle.exportKey('spki', e.publicKey)),
+      sPub: b64e(await crypto.subtle.exportKey('spki', s.publicKey)),
+    };
+    await kvSet('jwks', myJwks);
+  }
+  const ePriv = await crypto.subtle.importKey('jwk', myJwks.e, {name:'ECDH',namedCurve:'P-256'}, true, ['deriveBits']);
+  const sPriv = await crypto.subtle.importKey('jwk', myJwks.s, {name:'ECDSA',namedCurve:'P-256'}, true, ['sign']);
+  my = {
+    id: null, nick: (await kvGet('nick')) || ('node-' + randHex(2)),
+    ecdh: { priv: ePriv, pub: b64d(myJwks.ePub) },
+    ecdsa: { priv: sPriv, pub: b64d(myJwks.sPub) },
+  };
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', my.ecdh.pub));
+  my.id = Array.from(h.slice(0,8)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  $('#nickInput').value = my.nick;
+  $('#myFp').textContent = '#' + my.id.slice(0,6);
+  $('#identHint').textContent =
+    'Your identity lives in this device\'s storage. Clearing site data = new identity. ' +
+    'Keys are pinned on first contact (TOFU) — compare fingerprints with friends in person for full assurance.';
+}
+
+async function pairKey(peerId){
+  if (pairKeys.has(peerId)) return pairKeys.get(peerId);
+  const ks = keyring.get(peerId);
+  if (!ks) throw new Error('no keyring entry for ' + peerId);
+  const pub = await crypto.subtle.importKey('spki', b64d(ks.e), {name:'ECDH',namedCurve:'P-256'}, false, []);
+  const info = TE('pn2/' + [my.id, peerId].sort().join('|'));
+  const bits = await crypto.subtle.deriveBits({name:'ECDH', public: pub}, my.ecdh.priv, 256);
+  const hk = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    {name:'HKDF', hash:'SHA-256', salt: new Uint8Array(32), info},
+    hk, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+  pairKeys.set(peerId, key);
+  return key;
+}
+async function signPeer(peerId){
+  if (signPubs.has(peerId)) return signPubs.get(peerId);
+  const ks = keyring.get(peerId);
+  const pub = await crypto.subtle.importKey('spki', b64d(ks.s), {name:'ECDSA',namedCurve:'P-256'}, false, ['verify']);
+  signPubs.set(peerId, pub);
+  return pub;
+}
+
+/* make an E2E envelope addressed to one specific peer */
+async function makeEnv(toId, kind, payload, msgidOpt, tsOpt, includePub){
+  const ks = keyring.get(toId);
+  if (!ks) throw new Error('unknown peer ' + toId);
+  const key = await pairKey(toId);
+  const msgid = msgidOpt || randHex(16);
+  const ts = tsOpt || Date.now();
+  const body = JSON.stringify(Object.assign({k: kind}, payload));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = b64e(await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, TE(body)));
+  const sig = b64e(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'}, my.ecdsa.priv,
+    TE(my.id + '|' + toId + '|' + msgid + '|' + ts + '|' + ct)));
+  const env = {f:'env', from:my.id, to:toId, msgid, ts, hop:HOP, sig, iv:b64e(iv), ct};
+  if (includePub) env.pub = {e:b64e(my.ecdh.pub), s:b64e(my.ecdsa.pub), n:my.nick};
+  return env;
+}
+
+/* process an envelope addressed to me — verify, decrypt, dispatch */
+async function processEnvForMe(fr){
+  let ks = keyring.get(fr.from);
+  const wasPinned = !!ks;
+  if (!ks){
+    if (!fr.pub) { return; }               // unknown sender, no intro → drop
+    ks = {nick: fr.pub.n, e: fr.pub.e, s: fr.pub.s, pinnedAt: Date.now()};
+  }
+  const spub = await crypto.subtle.importKey('spki', b64d(ks.s), {name:'ECDSA',namedCurve:'P-256'}, false, ['verify']);
+  const ok = await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'}, spub, b64d(fr.sig),
+    TE(fr.from + '|' + fr.to + '|' + fr.msgid + '|' + fr.ts + '|' + fr.ct));
+  if (!ok){
+    sys('⚠ signature FAILED from ' + (keyring.get(fr.from)?.nick || fr.from) + ' — dropped.');
+    counts.sigFail++;
+    return;
+  }
+  const key = await pairKeyFor(fr.from, ks.e);
+  let body;
+  try {
+    body = JSON.parse(TD(await crypto.subtle.decrypt({name:'AES-GCM', iv:b64d(fr.iv)}, key, b64d(fr.ct))));
+  } catch { return; }
+  if (!wasPinned){
+    keyring.set(fr.from, ks);
+    await kvSave('keyring', ringToJSON());
+    broadcastIntro(fr.from);
+    maybeDial(fr.from);
+  }
+  const meta = keyring.get(fr.from);
+  if (meta){ meta.lastSeen = Date.now(); if (body.k === 'hello' && body.n) meta.nick = body.n; }
+  await kvSave('keyring', ringToJSON());
+  dispatchBody(fr, body);
+}
+async function pairKeyFor(peerId, eB64){
+  const ks = keyring.get(peerId);
+  if (ks){ try { return await pairKey(peerId); } catch {} }
+  const pub = await crypto.subtle.importKey('spki', b64d(eB64), {name:'ECDH',namedCurve:'P-256'}, false, []);
+  const info = TE('pn2/' + [my.id, peerId].sort().join('|'));
+  const bits = await crypto.subtle.deriveBits({name:'ECDH', public: pub}, my.ecdh.priv, 256);
+  const hk = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    {name:'HKDF', hash:'SHA-256', salt: new Uint8Array(32), info},
+    hk, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+
+/* ════════════════ keyring persistence + intros ═══════════════ */
+
+function ringToJSON(){
+  const o = {};
+  for (const [id, ks] of keyring){
+    o[id] = {nick:ks.nick, e:ks.e, s:ks.s, pinnedAt:ks.pinnedAt, lastSeen:ks.lastSeen};
+  }
+  return o;
+}
+async function loadKeyring(){
+  const o = (await kvGet('keyring')) || {};
+  for (const id of Object.keys(o)) keyring.set(id, o[id]);
+}
+function broadcastIntro(aboutId){
+  const ks = keyring.get(aboutId);
+  if (!ks) return;
+  const intro = {f:'intro', id:aboutId, n:ks.nick, e:ks.e, s:ks.s};
+  for (const [pid, ch] of channels){
+    if (pid !== aboutId && ch.dc.readyState === 'open') ch.dc.send(JSON.stringify(intro));
+  }
+}
+async function onIntro(fr){
+  if (fr.id === my.id) return;
+  if (keyring.has(fr.id)){
+    const ks = keyring.get(fr.id);
+    if (ks.s !== fr.s){ sys('⚠ key change reported for ' + (fr.n||fr.id)); return; }
+    return;
+  }
+  keyring.set(fr.id, {nick:fr.n, e:fr.e, s:fr.s, pinnedAt:Date.now()});
+  await kvSave('keyring', ringToJSON());
+  broadcastIntro(fr.id);
+  maybeDial(fr.id);
+}
+
+/* ════════════════ channels ═══════════════ */
+
+const channels = new Map();  // peerId -> {id, pc, dc, rtt, lastBeat, incoming}
+const dialPend = new Map();  // peerId -> {pc, dc}
+let newcomerUntil = 0;
+
+function newPc(){
+  const iceServers = $('#useStun').checked
+    ? [{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}] : [];
+  const p = new RTCPeerConnection({iceServers, bundlePolicy:'max-bundle'});
+  p.onconnectionstatechange = () => {
+    if (p.connectionState === 'failed' || p.connectionState === 'closed'){
+      for (const [pid, ch] of channels) if (ch.pc === p){
+        channels.delete(pid); renderPeople(); sys((keyring.get(pid)?.nick||pid) + ' lost.');
+      }
+      try { p.close(); } catch {}   // free ICE/DTLS resources immediately
+    }
+    if (p.connectionState === 'disconnected'){
+      setTimeout(() => { try { if (p.connectionState === 'disconnected' || p.connectionState === 'failed') p.close(); } catch {} }, 2500);
+    }
+  };
+  return p;
+}
+function waitGather(p){
+  return new Promise((resolve) => {
+    if (p.iceGatheringState === 'complete') return resolve();
+    let done = false;
+    const finish = () => { if (done) return; done = true; clearTimeout(t);
+      p.removeEventListener('icegatheringstatechange', check); resolve(); };
+    const check = () => { if (p.iceGatheringState === 'complete') finish(); };
+    const t = setTimeout(finish, 5000);
+    p.addEventListener('icegatheringstatechange', check);
+  });
+}
+function wireChan(peerId, dc, pc, viaManual){
+  pc.__peer = peerId;
+  const ch = {id:peerId, pc, dc, rtt:null, lastBeat:Date.now(), incoming:null};
+  dc.binaryType = 'arraybuffer';
+  dc.onmessage = (ev) => onFrame(ch, ev.data);
+  dc.onclose = () => { if (channels.get(peerId)?.dc === dc){ channels.delete(peerId); renderPeople(); } };
+  channels.set(peerId, ch);
+  counts.chanOpen++;
+  const kick = () => {
+    sendHello(peerId, viaManual);
+    // directory sync: tell the new peer everyone I know, so they can seal to them
+    const ch2 = channels.get(peerId);
+    if (healthy(ch2)){
+      for (const id of keyring.keys()){
+        if (id === peerId || id === my.id) continue;
+        const ks = keyring.get(id);
+        try { ch2.dc.send(JSON.stringify({f:'intro', id, n:ks.nick, e:ks.e, s:ks.s})); } catch {}
+      }
+    }
+    syncOutboxes(peerId);
+    renderPeople();
+    if (!inSession) enterSession();
+  };
+  if (dc.readyState === 'open') kick();
+  else dc.onopen = kick;
+  const meta = keyring.get(peerId);
+  if (meta){ meta.lastSeen = Date.now(); }
+}
+function sendHello(peerId, viaManual){
+  makeEnv(peerId, 'hello', {n: my.nick}, null, null, true)
+    .then(env => { const ch = channels.get(peerId);
+      if (ch && ch.dc.readyState === 'open') ch.dc.send(JSON.stringify(env)); })
+    .catch(e => console.warn('hello', e));
+}
+
+/* ════════════════ frame router ═══════════════ */
+
+const seen = new Set();          // session routing dedupe: "msgid:to"
+const displayed = new Set();     // message ids shown (persisted)
+const counts = {chanOpen:0, envIn:0, envFwd:0, copies:0, sigFail:0, outboxHeld:0, delivered:0};
+
+function onFrame(ch, data){
+  if (typeof data !== 'string'){
+    onFileChunk(ch, data);
+    return;
+  }
+  let fr;
+  try { fr = JSON.parse(data); } catch { return; }
+  counts.envIn++;
+  switch (fr.f){
+    case 'env':     onEnv(fr, ch); break;
+    case 'intro':   onIntro(fr); break;
+    case 'sync':      onSyncDigest(ch, fr); break;
+    case 'syncpush':  onSyncPush(ch, fr); break;
+    case 'fstart':    onFileStart(ch, fr); break;
+    case 'fend':      onFileEnd(ch, fr); break;
+  }
+}
+async function onEnv(fr, via){
+  const dk = fr.msgid + ':' + fr.to;
+  if (seen.has(dk)) return;
+  seen.add(dk);
+  if (fr.to === my.id){
+    await processEnvForMe(fr);
+  } else if (fr.hop > 1){
+    counts.envFwd++;
+    const fwd = Object.assign({}, fr, {hop: fr.hop - 1});
+    for (const [pid, ch] of channels){
+      if (pid !== via.id && healthy(ch)){
+        try { ch.dc.send(JSON.stringify(fwd)); } catch {}
+      }
+    }
+  }
+}
+/* a channel is usable only if BOTH the dc and the underlying pc are alive —
+   ICE death leaves dcs 'open' for a while, and sends into them vanish */
+const healthy = (ch) => ch && ch.dc.readyState === 'open' && ch.pc.connectionState === 'connected';
+
+/* deliver a fresh envelope: direct if channel, else flood-routed */
+function sendEnv(env){
+  const ch = channels.get(env.to);
+  if (healthy(ch)){
+    try { ch.dc.send(JSON.stringify(env)); return; } catch {}
+  }
+  const flood = Object.assign({}, env, {hop: HOP});
+  for (const [, c] of channels){
+    if (healthy(c)){ try { c.dc.send(JSON.stringify(flood)); } catch {} }
+  }
+}
+
+/* ════════════════ body dispatch ═══════════════ */
+
+async function dispatchBody(fr, body){
+  const from = fr.from;
+  switch (body.k){
+    case 'hello':
+      sys((body.n || from) + ' connected' + (channels.has(from) ? ' · direct' : ''));
+      renderPeople();
+      break;
+    case 'msg':
+      if (displayed.has(fr.msgid)) { await ack(fr.msgid); break; }
+      displayed.add(fr.msgid); persistDisplayed();
+      bubble(body.t, keyring.get(from)?.nick || from.slice(0,6), false, fr.ts);
+      counts.delivered++;
+      await ack(fr.msgid);
+      break;
+    case 'ack':
+      await purgeOutbox(body.m, from);
+      break;
+    case 'beat': {
+      const env = await makeEnv(from, 'beatack', {t0: body.t0});
+      sendEnv(env);
+      break;
+    }
+    case 'beatack': {
+      const ch = channels.get(from);
+      if (ch){ const rtt = Date.now() - body.t0;
+        ch.rtt = ch.rtt == null ? rtt : Math.round(ch.rtt * 0.6 + rtt * 0.4); }
+      break;
+    }
+    case 'presence':
+      for (const [pid, ts] of (body.p || [])){
+        const meta = keyring.get(pid);
+        if (meta && !channels.has(pid)){ meta.via = keyring.get(from)?.nick || from.slice(0,6);
+          if (ts > (meta.lastSeen||0)) meta.lastSeen = ts; }
+      }
+      renderPeople();
+      break;
+    case 'dial':     await answerDial(from, body.sdp); break;
+    case 'dialans': {
+      const pend = dialPend.get(from);
+      if (pend){
+        dialPend.delete(from);
+        try { await pend.pc.setRemoteDescription({type:'answer', sdp: body.sdp}); }
+        catch(e){ console.warn('dialans', e); channels.delete(from); }
+      }
+      break;
+    }
+  }
+}
+
+/* ════════════════ dialing (mesh signalling) ═══════════════ */
+
+/* if a channel to this peer exists but is dead/half-alive, tear it down first —
+   a lingering disconnected pc can poison a fresh handshake to the same peer */
+function purgeStale(peerId){
+  const ch = channels.get(peerId);
+  if (!ch) return;
+  const dead = ch.dc.readyState !== 'open'
+    || ['disconnected','failed','closed'].includes(ch.pc.connectionState);
+  if (dead){ try{ ch.pc.close(); } catch{} channels.delete(peerId); }
+}
+
+async function dialMember(peerId){
+  if (peerId === my.id) return;
+  purgeStale(peerId);
+  if (channels.has(peerId) || dialPend.has(peerId)) return;
+  const pc = newPc();
+  const dc = pc.createDataChannel('pn2'); pc.__peer = peerId;
+  dialPend.set(peerId, {pc, dc});
+  wireChan(peerId, dc, pc, false);   // registers + syncs on open; dialPend resolves the answer below
+  try {
+    const off = await pc.createOffer();
+    await pc.setLocalDescription(off);
+    await waitGather(pc);
+    const env = await makeEnv(peerId, 'dial', {sdp: pc.localDescription.sdp});
+    sendEnv(env);
+  } catch(e){ console.warn('dial', e); dialPend.delete(peerId); channels.delete(peerId); }
+}
+function maybeDial(peerId){
+  if (Date.now() < newcomerUntil) return;    // newcomers answer, they don't dial
+  if (channels.has(peerId) || dialPend.has(peerId)) return;
+  setTimeout(() => { if (!channels.has(peerId) && !dialPend.has(peerId)) dialMember(peerId); },
+    800 + Math.random()*1800);
+}
+async function answerDial(fromId, sdp){
+  if (fromId === my.id) return;
+  purgeStale(fromId);
+  if (channels.has(fromId)) return;
+  const pc = newPc(); pc.__peer = fromId;
+  pc.ondatachannel = (ev) => {
+    dialPend.delete(fromId);
+    wireChan(fromId, ev.channel, pc, false);
+  };
+  try {
+    await pc.setRemoteDescription({type:'offer', sdp});
+    const ans = await pc.createAnswer();
+    await pc.setLocalDescription(ans);
+    await waitGather(pc);
+    const env = await makeEnv(fromId, 'dialans', {sdp: pc.localDescription.sdp});
+    sendEnv(env);
+  } catch(e){ console.warn('answerDial', e); }
+}
+setInterval(() => {   // reconciliation: repair missing links (id-tiebreak avoids glare)
+  if (Date.now() < newcomerUntil) return;
+  for (const id of keyring.keys()){
+    if (id === my.id || channels.has(id) || dialPend.has(id)) continue;
+    const ks = keyring.get(id);
+    if (!ks || !ks.pinnedAt || Date.now() - ks.pinnedAt < 45000) continue;
+    if (my.id < id) dialMember(id);
+  }
+}, 25000);
+
+/* ════════════════ outbox ═══════════════ */
+
+let outbox = [];   // entries: {to, from, msgid, ts, iv, ct, k}
+
+async function loadOutbox(){
+  outbox = (await kvGet('outbox')) || [];
+  const now = Date.now();
+  outbox = outbox.filter(e => now - e.ts < TTL_MS);
+  await kvSave('outbox', outbox);
+}
+function saveOutbox(){ kvSave('outbox', outbox); }
+async function purgeOutbox(msgid, toId){
+  const n = outbox.length;
+  outbox = outbox.filter(e => !(e.msgid === msgid && e.to === toId));
+  if (outbox.length !== n){ saveOutbox(); renderPeople(); }
+}
+async function ack(msgid){
+  // tell all direct peers I have it; holders purge
+  for (const pid of channels.keys()){
+    try { sendEnv(await makeEnv(pid, 'ack', {m: msgid})); } catch {}
+  }
+}
+function pushEntriesTo(ch, entries){
+  if (!entries.length) return;
+  try { ch.dc.send(JSON.stringify({f:'syncpush', es: entries})); } catch {}
+}
+async function syncOutboxes(peerId){
+  const ch = channels.get(peerId);
+  if (!healthy(ch)) return;
+  pushEntriesTo(ch, outbox.filter(e => e.to === peerId));       // their mail
+  // digest so they can send me mine + third-party copies they hold that I lack
+  try {
+    ch.dc.send(JSON.stringify({f:'sync', d: outbox.map(e => [e.to, e.msgid])}));
+  } catch {}
+}
+async function onSyncDigest(ch, fr){
+  // they told me what they hold; send what they lack (their mail + third-party copies)
+  const have = new Set((fr.d || []).map(x => x[0] + ':' + x[1]));
+  const missing = outbox.filter(e => !have.has(e.to + ':' + e.msgid));
+  pushEntriesTo(ch, missing);
+}
+async function onSyncPush(ch, fr){
+  const now = Date.now();
+  for (const e of (fr.es || [])){
+    if (now - e.ts > TTL_MS) continue;
+    const dk = e.msgid + ':' + e.to;
+    if (seen.has(dk)) {}   // routing-level; storage-level check below
+    if (e.to === my.id){
+      // mail for me → reconstruct env, process
+      seen.add(dk);
+      const env = {f:'env', from:e.from, to:my.id, msgid:e.msgid, ts:e.ts,
+        hop:1, sig:e.sig, iv:e.iv, ct:e.ct};
+      try { await processEnvForMe(env); } catch {}
+    } else {
+      if (!outbox.some(o => o.msgid === e.msgid && o.to === e.to)){
+        outbox.push({to:e.to, from:e.from, msgid:e.msgid, ts:e.ts, iv:e.iv, ct:e.ct, k:e.k, sig:e.sig});
+        saveOutbox();
+        counts.outboxHeld++;
+      }
+    }
+  }
+}
+setInterval(() => {   // TTL purge
+  const now = Date.now(); const n = outbox.length;
+  outbox = outbox.filter(e => now - e.ts < TTL_MS);
+  if (outbox.length !== n) saveOutbox();
+}, 3600 * 1000);
+
+/* ════════════════ group send (pairwise fan-out) ═══════════════ */
+
+async function sendGroupMsg(text){
+  const targets = [...keyring.keys()].filter(id => id !== my.id);
+  if (!targets.length){ toast('No one to send to'); return; }
+  const msgid = randHex(16), ts = Date.now();
+  bubble(text, my.nick, true, ts);
+  displayed.add(msgid); persistDisplayed();
+  const queued = [];
+  for (const toId of targets){
+    let env;
+    try { env = await makeEnv(toId, 'msg', {t: text}, msgid, ts); }
+    catch(e){ continue; }
+    counts.copies++;
+    const ch = channels.get(toId);
+    if (healthy(ch)){
+      try { ch.dc.send(JSON.stringify(env)); } catch {}
+    } else {
+      queued.push(env);
+    }
+  }
+  if (queued.length){
+    const names = queued.map(q => keyring.get(q.to)?.nick || q.to.slice(0,6)).join(', ');
+    sys('queued for ' + names + ' — carried by outbox until they\'re back');
+    for (const env of queued){
+      outbox.push({to:env.to, from:env.from, msgid:env.msgid, ts:env.ts, iv:env.iv, ct:env.ct, k:'msg', sig:env.sig});
+      counts.outboxHeld++;
+    }
+    saveOutbox();
+    // replicate to awake peers now (matches the simulated architecture)
+    const reps = queued.map(env => ({to:env.to, from:env.from, msgid:env.msgid, ts:env.ts, iv:env.iv, ct:env.ct, k:'msg', sig:env.sig}));
+    for (const [, ch] of channels){
+      if (healthy(ch)) pushEntriesTo(ch, reps);
+    }
+  }
+  renderPeople();
+}
+
+/* ════════════════ presence ═══════════════ */
+
+setInterval(async () => {
+  for (const [, ch] of channels){
+    if (!healthy(ch)) continue;
+    try { ch.dc.send(JSON.stringify(await makeEnv(ch.id, 'beat', {t0: Date.now()}))); } catch {}
+  }
+}, 10000);
+setInterval(async () => {
+  const targets = [...channels.keys()];
+  const p = [...keyring.entries()]
+    .filter(([id]) => channels.has(id))
+    .map(([id, ks]) => [id, ks.lastSeen || Date.now()]);
+  if (!p.length) return;
+  for (const toId of targets){
+    try { sendEnv(await makeEnv(toId, 'presence', {p})); } catch {}
+  }
+}, 35000);
+setInterval(renderPeople, 3000);
+
+function renderPeople(){
+  const rows = [];
+  for (const [id, ks] of keyring){
+    if (id === my.id) continue;
+    const ch = channels.get(id);
+    let st, cls;
+    if (healthy(ch)){
+      st = 'direct' + (ch.rtt != null ? ' · ' + ch.rtt + ' ms' : ''); cls = 'on';
+    } else if (ks.via && ks.lastSeen && Date.now() - ks.lastSeen < 10 * 60000){
+      st = 'via ' + ks.via; cls = 'via';
+    } else if (ks.lastSeen){
+      st = 'offline · ' + fmtTime(Date.now() - ks.lastSeen) + ' ago'; cls = 'off';
+    } else { st = 'unknown'; cls = 'off'; }
+    rows.push(`<div class="prow">
+      <div class="nm"><b>${esc(ks.nick || id.slice(0,6))}</b>
+        <div class="fp">#${id.slice(0,6)}</div></div>
+      <span class="st ${cls}">${esc(st)}</span></div>`);
+  }
+  const el = $('#people');
+  el.innerHTML = rows.length ? rows.join('')
+    : '<p class="hint" style="margin:0">No one yet — invite friends, they\'ll appear here.</p>';
+  $('#dotPeople').textContent = channels.size;
+  const held = outbox.filter(e => e.to !== my.id).length;
+  setStatus(channels.size ? (channels.size + ' direct · ' + held + ' held') : (inSession ? 'alone' : 'idle'),
+    channels.size ? 'on' : 'warn');
+}
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ════════════════ chat UI ═══════════════ */
+
+function bubble(text, who, mine, ts){
+  const el = document.createElement('div');
+  el.className = 'msg ' + (mine ? 'me' : 'them');
+  if (!mine) el.innerHTML = `<span class="who">${esc(who)} · ${fmtTime(Date.now()-(ts||Date.now()))} ago</span>`;
+  el.appendChild(document.createTextNode(text));
+  appendLog(el);
+}
+function sys(text){
+  const el = document.createElement('div');
+  el.className = 'msg sys'; el.textContent = text;
+  appendLog(el);
+}
+function appendLog(el){
+  const log = $('#log');
+  log.appendChild(el);
+  while (log.children.length > 300) log.removeChild(log.firstChild);
+  log.scrollTop = log.scrollHeight;
+}
+async function persistDisplayed(){
+  const arr = [...displayed].slice(-300);
+  await kvSave('seenmsg', arr);
+}
+async function loadDisplayed(){
+  for (const m of ((await kvGet('seenmsg')) || [])) displayed.add(m);
+}
+
+/* ════════════════ files (direct channels only) ═══════════════ */
+
+const transfers = new Map();
+const fmt = (n) => n < 1024 ? n + ' B' : n < 1048576 ? (n/1024).toFixed(1) + ' KB' : (n/1048576).toFixed(1) + ' MB';
+
+function onFileStart(ch, fr){
+  ch.incoming = {id: fr.id, name: fr.name, size: fr.size, mime: fr.mime, parts: [], got: 0};
+  addXfer(fr.id + '@' + ch.id, (keyring.get(ch.id)?.nick||'?') + ' → you: ' + fr.name, fr.size, 'in');
+}
+function onFileChunk(ch, data){
+  const inc = ch.incoming; if (!inc) return;
+  const u = new Uint8Array(data);
+  inc.parts.push(u); inc.got += u.length;
+  progressXfer(inc.id + '@' + ch.id, inc.got, inc.size);
+}
+function onFileEnd(ch, fr){
+  const inc = ch.incoming; if (!inc) return;
+  ch.incoming = null;
+  const blob = new Blob(inc.parts, {type: inc.mime || 'application/octet-stream'});
+  doneXfer(inc.id + '@' + ch.id, inc.size, blob, inc.name);
+}
+async function sendFiles(files){
+  const chs = [...channels.values()].filter(c => c.dc.readyState === 'open');
+  if (!chs.length){ toast('No direct channels'); return; }
+  for (const file of files){
+    const id = randHex(8);
+    addXfer(id, file.name + ' → ' + chs.length + ' peer' + (chs.length>1?'s':''), file.size * chs.length, 'out');
+    for (const ch of chs){
+      try {
+        ch.dc.send(JSON.stringify({f:'fstart', id, name:file.name, size:file.size, mime:file.type}));
+        const buf = await file.arrayBuffer();
+        let off = 0;
+        while (off < buf.byteLength){
+          while (ch.dc.bufferedAmount > 512 * 1024) await sleep(120);
+          const slice = buf.slice(off, Math.min(off + CHUNK, buf.byteLength));
+          ch.dc.send(slice); off += slice.byteLength;
+        }
+        ch.dc.send(JSON.stringify({f:'fend', id}));
+      } catch(e){ failXfer(id); }
+    }
+    progressXfer(id, file.size, file.size);
+    doneXfer(id, file.size, null, file.name);
+  }
+}
+function addXfer(id, name, size, dir){
+  const wrap = document.createElement('div');
+  wrap.className = 'x';
+  wrap.innerHTML = '<div class="n"><span class="nm"></span><span class="pc"></span></div><div class="bar"><i></i></div>';
+  wrap.querySelector('.nm').textContent = (dir==='out'?'↑ ':'↓ ') + name;
+  wrap.querySelector('.pc').textContent = '0%';
+  $('#xfer').appendChild(wrap);
+  transfers.set(id, {wrap, bar:wrap.querySelector('.bar'),
+    barFill:wrap.querySelector('.bar > i'), pc:wrap.querySelector('.pc'), size});
+  progressXfer(id, 0, size);
+}
+function progressXfer(id, got, size){
+  const t = transfers.get(id); if (!t) return;
+  const pct = size ? Math.min(100, got/size*100) : 0;
+  t.barFill.style.width = pct + '%';
+  t.pc.textContent = size ? Math.round(pct) + '% · ' + fmt(got) + '/' + fmt(size) : fmt(got);
+}
+function doneXfer(id, size, blob, name){
+  const t = transfers.get(id); if (!t) return;
+  progressXfer(id, size, size);
+  t.bar.classList.add('done');
+  if (blob){
+    const url = URL.createObjectURL(blob);
+    t.pc.textContent = '';
+    const a = document.createElement('a');
+    a.href = url; a.download = name; a.textContent = 'save';
+    t.pc.appendChild(a);
+  } else t.pc.textContent = 'sent';
+}
+function failXfer(id){
+  const t = transfers.get(id); if (!t) return;
+  t.bar.classList.add('fail'); t.pc.textContent = 'failed';
+}
+
+/* ════════════════ sites + analytics ═══════════════ */
+
+const SITE_HTML = [
+  '<!doctype html><html><head><meta charset="utf-8"><style>',
+  'body{background:#0a0c0f;color:#e6edf3;font:14px/1.5 -apple-system,Roboto,sans-serif;padding:14px;margin:0}',
+  'h3{margin:0 0 10px;font-size:15px}table{border-collapse:collapse;font-size:12px;width:100%}',
+  'td,th{border:1px solid #2a323d;padding:4px 8px;text-align:left}',
+  'th{color:#8b949e}.ok{color:#3fb950}.dim{color:#8b949e}',
+  '</style></head><body>',
+  '<h3>group health — live from the mesh</h3>',
+  '<div id="main" class="dim">requesting metrics…</div>',
+  '<scr'+'ipt>',
+  "parent.postMessage({topic:'metrics'}, '*');",
+  "onmessage = e => { const d = e.data.metrics; if (!d) return; render(d); };",
+  "function render(d){",
+  "  let h = '<table><tr><th>peer</th><th>state</th><th>rtt</th><th>held msgs</th></tr>';",
+  "  d.members.forEach(m => { h += '<tr><td>'+m.n+' <span class=dim>#'+m.id.slice(0,6)+'</span></td>'+",
+  "    '<td class='+(m.direct?'ok':'dim')+'>'+(m.direct?'direct':'routed/off')+'</td>'+",
+  "    '<td>'+(m.rtt!=null?m.rtt+' ms':'—')+'</td><td>'+m.held+'</td></tr>'; });",
+  "  h += '</table><p class=dim>'+d.counts.copies+' sealed copies made · '+d.counts.envFwd+' relayed frames · '+d.counts.sigFail+' bad sigs</p>';",
+  "  document.getElementById('main').innerHTML = h;",
+  "}",
+  '<\/scr'+'ipt></body></html>'
+].join('');
+
+$('#loadSite') && ($('#loadSite').onclick = () => {
+  $('#siteView').srcdoc = SITE_HTML;
+});
+window.addEventListener('message', (ev) => {
+  const d = ev.data;
+  if (!d || typeof d.topic !== 'string') return;
+  if (d.topic !== 'metrics') return;                 // whitelist
+  if (ev.source !== $('#siteView').contentWindow) return;
+  const members = [];
+  for (const [id, ks] of keyring){
+    if (id === my.id) continue;
+    const ch = channels.get(id);
+    members.push({id, n: ks.nick || id.slice(0,6), direct: healthy(ch),
+      rtt: ch ? ch.rtt : null, held: outbox.filter(e => e.to === id).length});
+  }
+  ev.source.postMessage({metrics: {members, counts, outboxN: outbox.length}}, {targetOrigin:'*'});
+});
+
+/* debug/test handle */
+window.__pn = () => ({
+  myId: my.id, nick: my.nick,
+  members: [...keyring.keys()].map(id => ({id, direct: channels.has(id)})),
+  channels: [...channels.keys()],
+  dialPend: [...dialPend.keys()],
+  outboxN: outbox.length,
+  outbox: outbox.map(e => ({to: e.to.slice(0,6), msgid: e.msgid.slice(0,6), k: e.k})),
+  counts,
+});
+
+/* ════════════════ manual invite flows ═══════════════ */
+
+const encode = (o) => PREFIX + b64e(TE(JSON.stringify(o)));
+const decode = (str) => {
+  const s = String(str||'').trim();
+  if (!s.startsWith(PREFIX)) throw new Error('Not a peer-net invite.');
+  const o = JSON.parse(TD(b64d(s.slice(PREFIX.length))));
+  if (!o || (!o.o && !o.a)) throw new Error('Malformed invite.');
+  return o;
+};
+
+let pendingInvite = null;   // {pc, dc, peer:null|id}
+
+async function makeInvite(){
+  const pc = newPc();
+  const dc = pc.createDataChannel('pn2');
+  const off = await pc.createOffer();
+  await pc.setLocalDescription(off);
+  await waitGather(pc);
+  pendingInvite = {pc, dc};
+  return encode({o: pc.localDescription.sdp, id: my.id, n: my.nick,
+    e: b64e(my.ecdh.pub), s: b64e(my.ecdsa.pub)});
+}
+async function completeInvite(answerStr){
+  if (!pendingInvite) throw new Error('No pending invite');
+  const o = decode(answerStr);            // {a, id, n, e, s}
+  purgeStale(o.id);
+  if (!keyring.has(o.id)){
+    keyring.set(o.id, {nick: o.n, e: o.e, s: o.s, pinnedAt: Date.now()});
+    await kvSave('keyring', ringToJSON());
+    broadcastIntro(o.id);                 // tell the mesh about the newcomer
+  }
+  wireChan(o.id, pendingInvite.dc, pendingInvite.pc, false);
+  await pendingInvite.pc.setRemoteDescription({type:'answer', sdp: o.a});
+  pendingInvite = null;
+}
+function inviteAbort(){
+  try { pendingInvite?.pc.close(); } catch {}
+  pendingInvite = null;
+}
+
+/* home → host */
+async function startHost(){
+  show('host'); setStatus('preparing', 'warn');
+  try {
+    $('#hostOffer').value = await makeInvite();
+    setStatus('waiting', 'warn');
+  } catch(e){ setStatus('error','bad'); toast(e.message); }
+}
+$('#hostConnect').onclick = async () => {
+  try { await completeInvite($('#hostAnswer').value); setStatus('handshaking','warn'); }
+  catch(e){ toast(e.message); }
+};
+
+/* home → join */
+let joinCtx = null;
+async function startJoin(){
+  show('join'); setStatus('waiting','warn');
+  $('#joinOutPanel').classList.add('hidden');
+}
+$('#joinReply').onclick = async () => {
+  try {
+    const inv = decode($('#joinOffer').value);
+    // pin the inviter from the invite (TOFU)
+    if (!keyring.has(inv.id)){
+      keyring.set(inv.id, {nick: inv.n, e: inv.e, s: inv.s, pinnedAt: Date.now()});
+      await kvSave('keyring', ringToJSON());
+    }
+    const pc = newPc();
+    pc.ondatachannel = (ev) => wireChan(inv.id, ev.channel, pc, true);
+    await pc.setRemoteDescription({type:'offer', sdp: inv.o});
+    const ans = await pc.createAnswer();
+    await pc.setLocalDescription(ans);
+    await waitGather(pc);
+    $('#joinAnswer').value = encode({a: pc.localDescription.sdp, id: my.id, n: my.nick,
+      e: b64e(my.ecdh.pub), s: b64e(my.ecdsa.pub)});
+    $('#joinOutPanel').classList.remove('hidden');
+    setStatus('handshaking','warn');
+    newcomerUntil = Date.now() + 60000;   // newcomer: answer dials, don't initiate
+  } catch(e){ toast(e.message); }
+};
+
+/* session invite overlay */
+$('#inviteBtn').onclick = async () => {
+  if (pendingInvite){ toast('One invite at a time'); return; }
+  $('#ovOffer').value = await makeInvite();
+  $('#ovAnswer').value = '';
+  $('#overlay').classList.remove('hidden');
+};
+
+/* accept THEIR invite while in session — the rejoiner offers, you answer.
+   (Flipping roles avoids a Chromium nomination wedge where an offerer with a
+   live channel + a prior dead connection to that peer cannot re-handshake.) */
+$('#acceptBtn').onclick = async () => {
+  $('#ovAcceptIn').value = '';
+  $('#ovAcceptOut').classList.add('hidden');
+  $('#overlayAccept').classList.remove('hidden');
+};
+$('#ovAcceptGen').onclick = async () => {
+  try {
+    const inv = decode($('#ovAcceptIn').value);
+    if (!keyring.has(inv.id)){
+      keyring.set(inv.id, {nick: inv.n, e: inv.e, s: inv.s, pinnedAt: Date.now()});
+      await kvSave('keyring', ringToJSON());
+    }
+    purgeStale(inv.id);
+    const pc = newPc(); pc.__peer = inv.id;
+    pc.ondatachannel = (ev) => wireChan(inv.id, ev.channel, pc, false);
+    await pc.setRemoteDescription({type:'offer', sdp: inv.o});
+    const ans = await pc.createAnswer();
+    await pc.setLocalDescription(ans);
+    await waitGather(pc);
+    $('#ovAcceptOut').value = encode({a: pc.localDescription.sdp, id: my.id, n: my.nick,
+      e: b64e(my.ecdh.pub), s: b64e(my.ecdsa.pub)});
+    $('#ovAcceptOut').classList.remove('hidden');
+    toast('Send this back to them');
+  } catch(e){ toast(e.message); }
+};
+$('#ovAcceptCopy').onclick = () => copyField($('#ovAcceptOut'));
+$('#ovAcceptClose').onclick = () => $('#overlayAccept').classList.add('hidden');
+$('#ovCopy').onclick = () => copyField($('#ovOffer'));
+$('#ovCancel').onclick = () => { inviteAbort(); $('#overlay').classList.add('hidden'); };
+$('#ovConnect').onclick = async () => {
+  try {
+    await completeInvite($('#ovAnswer').value);
+    $('#overlay').classList.add('hidden');
+    toast('Connecting…');
+  } catch(e){ toast(e.message); }
+};
+$('#syncBtn').onclick = () => { for (const pid of channels.keys()) syncOutboxes(pid); toast('Syncing'); };
+
+/* ════════════════ session UI ═══════════════ */
+
+let inSession = false;
+function enterSession(){
+  inSession = true;
+  show('session'); setStatus('connecting','warn');
+  sys('Channel established. Everything is end-to-end sealed between sender and recipient.');
+  renderPeople();
+}
+function teardown(){
+  for (const [,ch] of channels){ try{ ch.dc.close(); }catch{} try{ ch.pc.close(); }catch{} }
+  channels.clear();
+  for (const [,p] of dialPend){ try{ p.pc.close(); }catch{} }
+  dialPend.clear();
+  inviteAbort();
+  inSession = false;
+  $('#xfer').innerHTML = ''; transfers.clear();
+  $('#hostOffer').value=''; $('#hostAnswer').value='';
+  $('#joinOffer').value=''; $('#joinAnswer').value='';
+  setStatus('idle');
+}
+
+document.addEventListener('click', (ev) => {
+  const go = ev.target.closest('[data-go]');
+  if (go){
+    if (go.dataset.go === 'host') return startHost();
+    if (go.dataset.go === 'join') return startJoin();
+    if (go.dataset.go === 'home'){ teardown(); show('home'); }
+    return;
+  }
+  const tab = ev.target.closest('[data-tab]');
+  if (tab){
+    for (const b of document.querySelectorAll('.tabs button')) b.classList.toggle('sel', b === tab);
+    for (const n of ['chat','people','files','sites'])
+      $('#tab-' + n).classList.toggle('hidden', n !== tab.dataset.tab);
+  }
+});
+$('#copyHostOffer').onclick = () => copyField($('#hostOffer'));
+$('#copyJoinAnswer').onclick = () => copyField($('#joinAnswer'));
+$('#sendMsg').onclick = sendMsg;
+$('#msgInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendMsg(); }
+});
+function sendMsg(){
+  const input = $('#msgInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  sendGroupMsg(text);
+}
+$('#fileInput').addEventListener('change', (e) => {
+  const files = Array.from(e.target.files || []);
+  e.target.value = '';
+  if (files.length) sendFiles(files);
+});
+$('#reset').onclick = () => { teardown(); show('home'); };
+$('#nickInput').addEventListener('change', async () => {
+  const v = $('#nickInput').value.trim();
+  if (!v || v === my.nick) return;
+  my.nick = v; await kvSet('nick', v);
+  for (const pid of channels.keys()) sendHello(pid, false);
+  toast('Nickname updated — announced to the mesh');
+});
+
+/* ════════════════ boot ═══════════════ */
+
+(async function boot(){
+  try {
+    await loadIdentity();
+    await loadKeyring();
+    await loadOutbox();
+    await loadDisplayed();
+    setStatus('ready','on');
+    if (outbox.length) sys(outbox.length + ' messages held in your outbox.');
+  } catch(e){
+    setStatus('storage error','bad');
+    console.error(e);
+  }
+})();
+
+})();
+</script>
+</body>
+</html>
