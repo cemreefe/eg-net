@@ -489,6 +489,19 @@
     <p class="hint" id="identHint"></p>
   </div>
 
+  <div class="panel hidden" id="reconnect">
+    <h2>Welcome back</h2>
+    <p class="hint" style="margin:0 0 12px" id="reconnectText"></p>
+    <div class="row">
+      <button class="primary" data-go="host">Create invite</button>
+      <button data-go="join">Join with invite</button>
+    </div>
+    <p class="hint">Refreshing closes live connections — your identity,
+    your mesh name, your friends, and any undelivered mail all survive.
+    To get back in: <b>you create the invite</b> and a friend taps
+    <b>“⇄ accept their invite”</b> in their People tab.</p>
+  </div>
+
   <div class="panel">
     <h2>Start</h2>
     <div class="row">
@@ -1069,6 +1082,7 @@ async function loadIdentity(){
   };
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', my.ecdh.pub));
   my.id = Array.from(h.slice(0,8)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  if (!(await kvGet('nick'))) await kvSet('nick', my.nick);   // persist generated name
   const ni = $('#nickInput');
   if (document.activeElement !== ni && !ni.value) ni.value = my.nick;
   $('#myFp').textContent = '#' + my.id.slice(0,6);
@@ -1565,6 +1579,13 @@ setInterval(renderPeople, 3000);
 
 function renderPeople(){
   syncIdentityInputs();
+  const rc = $('#reconnect');
+  const hasMesh = [...keyring.keys()].some(id => id !== my.id);
+  rc.classList.toggle('hidden', inSession || channels.size > 0 || !hasMesh);
+  $('#reconnectText').textContent = hasMesh
+    ? 'You know ' + (keyring.size - (keyring.has(my.id) ? 1 : 0)) +
+      ' peer' + (keyring.size > 2 ? 's' : '') + ' from before, but you are offline right now.'
+    : '';
   const rows = [];
   for (const [id, ks] of keyring){
     if (id === my.id) continue;
@@ -2151,6 +2172,7 @@ $('#pplMesh').addEventListener('change', async () => {
     renderBrand();
     answerChannel();      // listen for reply-link couriers in every tab
     setStatus('ready','on');
+    renderPeople();      // show welcome-back guidance immediately after a refresh
     if (outbox.length) sys(outbox.length + ' messages held in your outbox.');
     checkHash();         // arrived via an invite or reply link
   } catch(e){
