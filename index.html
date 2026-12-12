@@ -304,6 +304,54 @@
 
   .hidden{display:none!important}
 
+  /* ══════════════ how-it-works page ══════════════ */
+  .howtop{display:flex; align-items:center; gap:12px; margin-bottom:10px}
+  .howtop .kicker{margin:0}
+  .howtitle{font:800 clamp(2.3rem,9.5vw,3.9rem)/0.98 var(--disp); text-transform:uppercase;
+    letter-spacing:-.01em; margin:8px 0 24px}
+  .howtitle .grad,.grad{background:linear-gradient(92deg,var(--acid),var(--cy) 30%,var(--mag) 62%,var(--vio));
+    background-size:220% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:flare 7s linear infinite}
+  .chapter{padding:20px 18px; margin-bottom:14px}
+  .chnum{font:700 11px/1 var(--mono); letter-spacing:.3em; color:#041018; display:inline-flex;
+    align-items:center; justify-content:center; min-width:34px; height:22px; padding:0 8px;
+    border-radius:8px; background:var(--grad); box-shadow:0 6px 18px rgba(61,232,255,.3); margin-bottom:12px}
+  .chapter h3{font:800 clamp(1.25rem,4.5vw,1.55rem)/1.15 var(--disp); text-transform:uppercase;
+    margin:0 0 12px; letter-spacing:0}
+  .callout{border-left:3px solid var(--cy); background:rgba(61,232,255,.06);
+    padding:12px 15px; border-radius:0 14px 14px 0; margin:0 0 12px; font-size:14px; line-height:1.6}
+  .chapter p{font:400 14px/1.7 var(--body); color:var(--dim); margin:0 0 10px}
+  .chapter p b{color:var(--ink); font-weight:600}
+  .chapter ul{margin:0 0 10px; padding-left:20px}
+  .chapter li{font:400 14px/1.7 var(--body); color:var(--dim); margin-bottom:8px}
+  .chapter li b{color:var(--ink); font-weight:600}
+  .tlr{margin:14px 0 0; padding-top:12px; border-top:1px dashed rgba(255,255,255,.14);
+    font:700 11px/1.7 var(--mono) !important; color:var(--acid) !important}
+  .tlr b{color:var(--acid) !important}
+  table.sees{border-collapse:collapse; width:100%; margin:4px 0 6px}
+  table.sees td,table.sees th{border:1px solid rgba(255,255,255,.12); padding:8px 10px;
+    font:400 12.5px/1.5 var(--body); color:var(--dim); text-align:left}
+  table.sees th{font:700 10px/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--dim2)}
+  table.sees td b{color:var(--ink)}
+
+  .where{margin-top:14px}
+  .whead{display:block; font:700 10px/1 var(--mono); letter-spacing:.22em;
+    text-transform:uppercase; color:var(--dim2); margin-bottom:9px}
+  label.seg{display:flex; gap:9px; position:relative}
+  label.seg input{position:absolute; opacity:0; width:1px; height:1px}
+  label.seg span{flex:1; text-align:center; padding:13px 12px; border-radius:16px;
+    border:1px solid var(--line); background:var(--glass); color:var(--dim);
+    font:600 13.5px/1.45 var(--body); cursor:pointer;
+    transition:background .2s,color .2s,border-color .2s,box-shadow .2s}
+  label.seg span b{display:block; font-weight:700; margin-bottom:3px}
+  label.seg span small{display:block; font:400 11px/1.5 var(--body); color:inherit; opacity:.8}
+  label.seg input:checked ~ .opt-a{background:var(--grad); color:#041018; border-color:transparent;
+    box-shadow:0 10px 30px rgba(61,232,255,.3)}
+  label.seg input:checked ~ .opt-a small{color:#041018; opacity:.85}
+  label.seg input:not(:checked) ~ .opt-b{background:linear-gradient(118deg,var(--amber),#ffd98a);
+    color:#1a1000; border-color:transparent; box-shadow:0 10px 30px rgba(255,180,61,.28)}
+  label.seg input:not(:checked) ~ .opt-b small{color:#1a1000; opacity:.85}
+
   /* ══════════════ motion mercy ══════════════ */
   @media (prefers-reduced-motion: reduce){
     .b1,.b2,.b3,.b4,.brand .half,.display .grad,button.primary::after,.flow .wire,.flow .pulse{animation:none!important; transition:none!important}
@@ -447,25 +495,32 @@
       <button class="primary" data-go="host">Create invite</button>
       <button data-go="join">Join with invite</button>
     </div>
-    <label class="opt">
-      <input type="checkbox" id="useStun" checked>
-      <span><b>Reach friends on other networks</b> (recommended). Uses free public
-      STUN directories — they only tell each phone its own address, and never see
-      messages, files, or who you are. Turn OFF only when everyone shares one Wi-Fi.</span>
-    </label>
-    <details class="whatis">
-      <summary>what’s STUN, really?</summary>
-      <p class="hint">Your phone sits behind its router’s firewall (NAT). Before two
-      phones can talk directly, each must learn its own public address — like looking
-      up your own house number. A STUN server is exactly that lookup: one question,
-      one answer, nothing stored, nothing relayed. Everything after that is
-      phone-to-phone, end-to-end encrypted.</p>
-    </details>
+    <div class="where">
+      <span class="whead">where are your friends?</span>
+      <label class="seg">
+        <input type="checkbox" id="useStun" checked>
+        <span class="opt-a"><b>🌍 far away</b><small>their own Wi-Fi or mobile data — other homes, cities, countries. on by default.</small></span>
+        <span class="opt-b"><b>🛋️ with me</b><small>same Wi-Fi, same room — skips the internet lookup</small></span>
+      </label>
+      <details class="whatis">
+        <summary>what does “far away” actually do?</summary>
+        <p class="hint">Every phone hides behind its router’s wall (called NAT): it can
+        call <b>out</b>, but strangers can’t call <b>in</b>. To meet directly across the
+        internet, each phone first asks a free public directory — a STUN server —
+        exactly one question: <b>“what’s my address from out there?”</b> One answer,
+        nothing stored, nothing relayed — it never sees messages, files, or who you
+        are. After that single lookup, everything is phone-to-phone, end-to-end
+        encrypted. “With me” skips it because you’re already behind the same wall.</p>
+      </details>
+    </div>
     <p class="hint">
       Send one <b>tap-to-join link</b> per friend through any chat app. Everyone after that
       meshes automatically: direct channels, relayed delivery, presence, outboxes.
       <b>Add to Home Screen</b> — required on iOS so your identity survives.
     </p>
+    <div class="row" style="margin-top:11px">
+      <button class="ghost" data-go="how">📖 how it all works — the full story</button>
+    </div>
   </div>
 </section>
 
@@ -592,6 +647,243 @@
   </div>
 </section>
 
+<!-- ══ HOW IT WORKS ═════════════════════════════════ -->
+<section id="how" class="hidden">
+  <div class="howtop">
+    <button class="ghost small" data-go="home">← back</button>
+    <span class="kicker">the full story · dumbed down</span>
+  </div>
+  <h1 class="howtitle">How egret<br><span class="grad">actually works</span></h1>
+
+  <div class="panel chapter">
+    <div class="chnum">01</div>
+    <h3>No middlemen</h3>
+    <svg class="flow" viewBox="0 0 340 150" aria-hidden="true">
+      <defs><linearGradient id="hg1" x1="0" y1="0" x2="340" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#c6ff3d"/><stop offset=".55" stop-color="#3de8ff"/><stop offset="1" stop-color="#ff3d8f"/>
+      </linearGradient></defs>
+      <text x="10" y="14" fill="#78829f" font-family="ui-monospace,Menlo,monospace" font-size="8" letter-spacing="2">EVERY OTHER APP</text>
+      <g stroke="rgba(255,255,255,.25)" stroke-width="1.2">
+        <line x1="40" y1="26" x2="170" y2="52"/><line x1="170" y1="26" x2="170" y2="52"/>
+        <line x1="300" y1="26" x2="170" y2="52"/><line x1="170" y1="52" x2="40" y2="80"/>
+        <line x1="170" y1="52" x2="170" y2="80"/><line x1="170" y1="52" x2="300" y2="80"/>
+      </g>
+      <rect x="140" y="40" width="60" height="26" rx="7" fill="rgba(255,61,143,.14)" stroke="#ff3d8f" stroke-dasharray="3 4"/>
+      <text x="170" y="57" text-anchor="middle" fill="#ff3d8f" font-family="ui-monospace,Menlo,monospace" font-size="8">SERVER</text>
+      <circle cx="40" cy="26" r="7" fill="#8a93b2"/><circle cx="170" cy="26" r="7" fill="#8a93b2"/><circle cx="300" cy="26" r="7" fill="#8a93b2"/>
+      <circle cx="40" cy="80" r="7" fill="#8a93b2"/><circle cx="170" cy="80" r="7" fill="#8a93b2"/><circle cx="300" cy="80" r="7" fill="#8a93b2"/>
+      <text x="10" y="115" fill="#c6ff3d" font-family="ui-monospace,Menlo,monospace" font-size="8" letter-spacing="2">EGRET</text>
+      <g stroke="url(#hg1)" stroke-opacity=".6" stroke-width="1.4">
+        <line x1="40" y1="126" x2="170" y2="122"/><line x1="170" y1="122" x2="300" y2="126"/>
+        <line x1="40" y1="126" x2="300" y2="126"/><line x1="170" y1="142" x2="40" y2="126"/>
+        <line x1="170" y1="142" x2="300" y2="126"/>
+      </g>
+      <circle cx="40" cy="126" r="7" fill="#3de8ff"/><circle cx="170" cy="122" r="7" fill="#c6ff3d"/>
+      <circle cx="300" cy="126" r="7" fill="#ff3d8f"/><circle cx="170" cy="142" r="7" fill="#8f3dff"/>
+    </svg>
+    <div class="callout">Every app you know has a middleman: a company computer —
+    a “server” — that receives your messages, stores them, and hands them on.
+    If it’s down, you’re down. If it’s hacked, you’re leaked. If it decides
+    you’re not welcome, you’re gone.</div>
+    <p>Egret deletes the middleman. Your phones <b>are</b> the network — they talk
+    directly, or through each other. There is no building to attack, no database
+    to leak, no bill to pay, and nobody who can switch you off.</p>
+    <p class="tlr">the one-line version: <b>your phones pass notes directly — no teacher in the middle.</b></p>
+  </div>
+
+  <div class="panel chapter">
+    <div class="chnum">02</div>
+    <h3>You are two keys</h3>
+    <div class="callout">The first time you open egret, your phone invents an
+    identity out of thin air: two keys, mathematically welded together.</div>
+    <p>The <b>public key</b> is your <b>name tag</b> — anyone may read it, and it’s
+    how friends recognise you. The <b>private key</b> is your <b>pen</b> — it signs
+    things as you, and it never, ever leaves your phone. The <b>#fingerprint</b>
+    on your profile is a short form of the name tag, so a friend can check
+    “yes, that’s really you” by comparing it in person or by voice.</p>
+    <p>No account means nothing to hack and nothing to leak. It also means
+    <b>no “forgot password.”</b> Your identity lives in this phone’s browser
+    storage — which is why you should <b>add egret to your home screen</b>:
+    installed apps keep their storage; stray browser tabs can get cleaned out.</p>
+    <p class="tlr">the one-line version: <b>keys, not accounts. Lose the keys, lose the name.</b></p>
+  </div>
+
+  <div class="panel chapter">
+    <div class="chnum">03</div>
+    <h3>Two phones, two walls</h3>
+    <svg class="flow" viewBox="0 0 340 110" aria-hidden="true">
+      <rect x="20" y="20" width="90" height="64" rx="10" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.3)" stroke-width="2"/>
+      <rect x="230" y="20" width="90" height="64" rx="10" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.3)" stroke-width="2"/>
+      <rect x="102" y="44" width="26" height="18" rx="3" fill="#05060a"/>
+      <rect x="212" y="44" width="26" height="18" rx="3" fill="#05060a"/>
+      <rect x="41" y="42" width="24" height="20" rx="4" fill="rgba(61,232,255,.3)"/>
+      <rect x="275" y="42" width="24" height="20" rx="4" fill="rgba(255,61,143,.3)"/>
+      <line class="wire" x1="60" y1="53" x2="120" y2="53" stroke="#3de8ff" stroke-width="1.6"/>
+      <line class="wire" x1="220" y1="53" x2="280" y2="53" stroke="#ff3d8f" stroke-width="1.6"/>
+      <path d="M120 30 h100" stroke="#ffb43d" stroke-width="1.2" stroke-dasharray="3 5" fill="none"/>
+      <rect x="148" y="14" width="26" height="18" rx="4" fill="rgba(255,180,61,.16)" stroke="#ffb43d"/>
+      <text x="161" y="27" text-anchor="middle" fill="#ffb43d" font-family="ui-monospace,Menlo,monospace" font-size="8">?</text>
+      <text x="170" y="52" text-anchor="middle" fill="#78829f" font-family="ui-monospace,Menlo,monospace" font-size="7.5" letter-spacing="1">STUN: “WHAT’S MY ADDRESS?”</text>
+      <text x="170" y="100" text-anchor="middle" fill="#78829f" font-family="ui-monospace,Menlo,monospace" font-size="8" letter-spacing="2">THEN: BOTH PUNCH OUT — PATH OPENS</text>
+    </svg>
+    <div class="callout">Your Wi-Fi router is a wall with no doorbell. Your phone
+    can call <b>out</b> through it — but strangers can’t call <b>in</b>. That wall
+    is called NAT, and every phone in the world lives behind one.</div>
+    <p>So how do two phones ever meet? In three moves. <b>One:</b> each phone asks
+    a public directory — a STUN server — a single question: <i>“what’s my street
+    address from out there?”</i> One answer, nothing stored, nothing relayed; the
+    directory never learns your name, your messages, or who you’re asking for.
+    <b>Two:</b> the phones trade descriptions of themselves — that’s literally
+    the invite link you paste into a chat. <b>Three:</b> at the same moment, both
+    punch outward through their own wall, and most of the time a path stays open
+    between them. That’s “hole punching.”</p>
+    <p>The honest catch: mobile networks stack <b>two</b> walls (that’s CGNAT),
+    and two double-walls often can’t punch through. That’s exactly when a friend
+    on Wi-Fi steps in and relays — chapter 07.</p>
+    <p>And the “where are your friends?” control on the start screen? <b>Far
+    away</b> = use the directory (on by default, works across countries).
+    <b>With me</b> = skip it, we’re all behind the same wall anyway.</p>
+    <p class="tlr">the one-line version: <b>two walls, one phone book, one synchronized punch — usually works, sometimes needs a friend.</b></p>
+  </div>
+
+  <div class="panel chapter">
+    <div class="chnum">04</div>
+    <h3>One link is the whole handshake</h3>
+    <div class="callout">The invite link isn’t a URL to a website — it’s a complete
+    introduction: “hi, I’m exactly this key, here’s a connection request.”</div>
+    <p>Your friend taps it and egret opens already filled in — their phone sends
+    back one reply blob, you paste it, and from that moment the two phones are
+    <b>married</b>: an encrypted pipe exists between them that nobody else can read.</p>
+    <p class="tlr">the one-line version: <b>one tap, one paste, married.</b></p>
+  </div>
+
+  <div class="panel chapter">
+    <div class="chnum">05</div>
+    <h3>The mesh wires itself</h3>
+    <div class="callout">One connection is enough. From there, the network grows
+    itself.</div>
+    <p>As soon as you’re in, your phone starts gossiping: <i>“I know Ayşe, here’s
+    her name tag”</i> — and everyone quietly dials everyone else <b>through the
+    connections that already exist</b>. No more blobs, no more links, ever. A new
+    friend only needs one member to let them in; the rest of the wiring is automatic.</p>
+    <p>Every message travels in an <b>envelope</b> with a <i>to</i>, a <i>from</i>,
+    and a hop counter (max 3, so nothing loops forever).</p>
+    <p class="tlr">the one-line version: <b>join once — the mesh does the rest of the wiring for you.</b></p>
+  </div>
+
+  <div class="panel chapter">
+    <div class="chnum">06</div>
+    <h3>Sealed letters, wax seals</h3>
+    <div class="callout">Every message is sealed so that only ONE person can open
+    it — even the friends carrying it cannot.</div>
+    <p>When you send to five friends, your phone writes the message <b>five
+    times</b> and seals each copy with a key that only that one friend can derive.
+    The shared key is built from your private pen and their public name tag —
+    a neat math trick (ECDH) means the key is <b>never sent over the wire at all</b>.
+    We tested what a relaying friend sees if they try to open someone else’s
+    copy: <b>authentication failed</b>. That’s the sealing working.</p>
+    <p>Every envelope is also <b>wax-sealed</b> — signed with the sender’s pen —
+    so nobody in the mesh can forge a message “from” you. The first time you see
+    someone’s name tag you trust and pin it (that’s TOFU — trust on first use);
+    compare fingerprints in person and it’s rock solid.</p>
+    <p class="tlr">the one-line version: <b>one envelope per friend, unreadable to mailmen, wax-sealed against forgers.</b></p>
+  </div>
+
+  <div class="panel chapter">
+    <div class="chnum">07</div>
+    <h3>Friends are the mailmen</h3>
+    <div class="callout">Two phones behind double walls can’t punch through?
+    An awake friend simply carries the sealed envelope across.</div>
+    <p>Your message hops through a friend’s phone — still sealed, still signed,
+    still unreadable to them. The honest part: the mailman sees the <b>outside</b>
+    of the envelope — who to whom, when, roughly how big. They never see the
+    inside. We chose that trade on purpose: hiding the outside too is possible,
+    but it costs a lot of complexity for a friend group.</p>
+    <p class="tlr">the one-line version: <b>your friends carry your letters — sealed, signed, and blind.</b></p>
+  </div>
+
+  <div class="panel chapter">
+    <div class="chnum">08</div>
+    <h3>Outboxes: mail for the sleeping</h3>
+    <div class="callout">Friend closed the app? Their mail waits — in the pockets
+    of whoever is still awake.</div>
+    <p>Sealed copies spread to every awake peer, with a <b>7-day shelf life</b>.
+    When the sleeper returns, the first holder to see them hands the letters over,
+    a delivery receipt floods the mesh, and <b>everyone burns their copy</b>.
+    It’s an old, proven idea: FidoNet moved the world’s mail exactly like this
+    in the 80s, between computers that were only switched on at night.</p>
+    <p>And the honest limit: if <b>everyone</b> is asleep, there is no network.
+    Nothing flows, nothing waits anywhere else. The mesh is the people in it.</p>
+    <p class="tlr">the one-line version: <b>sleepers get mail on arrival; a fully asleep mesh is silence.</b></p>
+  </div>
+
+  <div class="panel chapter">
+    <div class="chnum">09</div>
+    <h3>“Online” is measured, not announced</h3>
+    <div class="callout">There is no server that knows who’s online. So your phone
+    checks for itself — constantly, politely.</div>
+    <p>Every few seconds your phone pings everyone it can reach and measures the
+    round-trip. <b>direct · 38 ms</b> = a live channel. <b>via ayşe</b> =
+    second-hand knowledge: ayşe can reach them, you can’t yet. <b>offline · 3 h</b>
+    = last time you heard them directly.</p>
+    <p class="tlr">the one-line version: <b>you can only know who YOU can currently reach — so the app goes and checks.</b></p>
+  </div>
+
+  <div class="panel chapter">
+    <div class="chnum">10</div>
+    <h3>Sites in a jar</h3>
+    <div class="callout">“Sites” are tiny web pages that live inside egret —
+    like <b>group health</b>, the live dashboard of your mesh.</div>
+    <p>They run in a sandbox — a jar with no lid they can open: they can draw
+    and calculate, but they cannot touch the app, your storage, or the internet.
+    They can only ask whitelisted questions through a narrow slot: <i>“what are
+    the mesh metrics?”</i> Nothing else. We verified the jar: a page trying to
+    read the host’s storage or window gets <b>blocked</b>.</p>
+    <p class="tlr">the one-line version: <b>pages in a jar — they perform, they can’t escape.</b></p>
+  </div>
+
+  <div class="panel chapter">
+    <div class="chnum">11</div>
+    <h3>What egret cannot do</h3>
+    <div class="callout">Honest limits, so you never get surprised by them.</div>
+    <ul>
+      <li><b>Dead hours.</b> Everyone asleep = nothing flows. No server means no overnight queue.</li>
+      <li><b>Thick walls.</b> Two phones both on mobile data sometimes need a bridging friend on Wi-Fi.</li>
+      <li><b>One identity, one device.</b> No sync, no second login — your keys live in this phone’s storage.</li>
+      <li><b>Messenger-grade, not witness-protection-grade.</b> Sealed and signed, but no ratchet (forward secrecy); first contact trusts on first sight (TOFU). Perfect for friends; whistle-blowers should look elsewhere.</li>
+    </ul>
+  </div>
+
+  <div class="panel chapter">
+    <div class="chnum">12</div>
+    <h3>Who can see what</h3>
+    <table class="sees">
+      <tr><th>who</th><th>what they can see</th></tr>
+      <tr><td><b>your carrier / Wi-Fi owner</b></td><td>encrypted traffic to your friends’ addresses — sizes and times, never content</td></tr>
+      <tr><td><b>the STUN directory</b></td><td>one question per phone: “what’s my address?” — nothing else, ever</td></tr>
+      <tr><td><b>awake friends (relays)</b></td><td>envelope outsides: who→whom, when, size — never content</td></tr>
+      <tr><td><b>the mesh</b></td><td>your nickname, your fingerprint, when you’re reachable</td></tr>
+      <tr><td><b>a server</b></td><td><b>nothing — there is none.</b></td></tr>
+    </table>
+  </div>
+
+  <div class="panel chapter">
+    <h3 style="margin-top:4px">The whole thing in one paragraph</h3>
+    <p>Your phone invents a keypair identity. Invites are introductions traded as
+    links. Phones find each other through their routers’ walls with one directory
+    lookup and a synchronized punch, then connect directly. Every message is
+    written once per friend, sealed so only they can open it, and signed so
+    nobody can forge you. Friends relay what can’t go direct, and hold sealed
+    mail for friends who are asleep. Presence is measured by pinging, pages live
+    in a jar, and there is no server anywhere — which is exactly why it’s free,
+    private, and impossible to switch off. And also why a fully-asleep mesh is
+    silence: <b>the network is the people in it.</b></p>
+    <div class="row" style="margin-top:6px">
+      <button class="primary" data-go="home">← got it, back to the app</button>
+    </div>
+  </div>
+</section>
+
 <!-- ══ INVITE OVERLAY ═══════════════════════════════ -->
 <div id="overlay" class="hidden">
   <div class="box">
@@ -665,7 +957,7 @@ function setStatus(text, kind){
   el.className = 'chip' + (kind ? ' ' + kind : '');
 }
 function show(id){
-  for (const n of ['home','host','join','session'])
+  for (const n of ['home','host','join','session','how'])
     $('#' + n).classList.toggle('hidden', n !== id);
   if (id !== 'session') window.scrollTo(0, 0);
 }
@@ -1665,6 +1957,7 @@ function teardown(){
 document.addEventListener('click', (ev) => {
   const go = ev.target.closest('[data-go]');
   if (go){
+    if (go.dataset.go === 'how') return show('how');
     if (go.dataset.go === 'host') return startHost();
     if (go.dataset.go === 'join') return startJoin();
     if (go.dataset.go === 'home'){ teardown(); show('home'); }
