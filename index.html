@@ -6,137 +6,431 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="peer-net">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0b0d10">
-<title>peer-net</title>
+<meta name="theme-color" content="#05060a">
+<title>peer-net — mesh chat for phones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
+  /* ══════════════ palette ══════════════ */
   :root{
-    --bg:#0b0d10; --panel:#14181d; --panel2:#1b2027; --line:#252c35;
-    --fg:#e6edf3; --dim:#8b949e; --ok:#3fb950; --warn:#d29922; --bad:#f85149;
-    --accent:#4a9eff;
+    --bg:#05060a; --bg2:#0a0c14;
+    --ink:#f4f6ff; --dim:#8a93b2; --dim2:#78829f;
+    --acid:#c6ff3d; --mag:#ff3d8f; --cy:#3de8ff; --vio:#8f3dff; --amber:#ffb43d;
+    --glass:rgba(255,255,255,.05); --line:rgba(255,255,255,.11);
+    --grad:linear-gradient(118deg,var(--acid),var(--cy) 55%,var(--mag));
+    --glow-a:0 0 22px rgba(198,255,61,.42);
+    --glow-c:0 0 22px rgba(61,232,255,.42);
+    --mono:"Space Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --disp:"Syne","Archivo Black","Arial Black",sans-serif;
+    --body:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);
-    font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-    -webkit-text-size-adjust:100%}
-  body{padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px)}
-  header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-  h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.2px}
-  .chip{margin-left:auto;font-size:11px;padding:4px 9px;border-radius:99px;
-    background:var(--panel2);color:var(--dim);border:1px solid var(--line);
-    white-space:nowrap;font-variant-numeric:tabular-nums}
-  .chip.on{color:var(--ok);border-color:#1f4429;background:#0f1d13}
-  .chip.warn{color:var(--warn);border-color:#3d3115;background:#1c1710}
-  .chip.bad{color:var(--bad);border-color:#44201d;background:#1d1111}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;
-    padding:14px;margin-bottom:12px}
-  .panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.7px;
-    color:var(--dim);margin:0 0 10px;font-weight:600}
-  .row{display:flex;gap:9px}
-  .row>*{flex:1}
-  button{font:inherit;font-weight:600;font-size:15px;padding:13px 14px;border-radius:11px;
-    border:1px solid var(--line);background:var(--panel2);color:var(--fg);cursor:pointer;
-    min-height:48px;transition:filter .12s,opacity .12s}
-  button:active{filter:brightness(1.35)}
+  html{background:var(--bg)}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:16px/1.5 var(--body);
+    -webkit-text-size-adjust:100%;
+    max-width:780px; margin:0 auto;
+    padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 28px);
+    min-height:100svh;
+    overscroll-behavior-y:none;
+  }
+  ::selection{background:var(--mag); color:#fff}
+  :focus-visible{outline:2px solid var(--cy); outline-offset:2px}
+
+  /* ══════════════ blobs + dots + flare ══════════════ */
+  .blobs{position:fixed; inset:0; z-index:-2; overflow:hidden; pointer-events:none}
+  .blobs i{position:absolute; border-radius:50%; filter:blur(64px); opacity:.5}
+  .b1{width:52vmax;height:52vmax; top:-18vmax; left:-16vmax;
+      background:radial-gradient(circle at 32% 32%, rgba(61,232,255,.5), transparent 62%);
+      animation:drift1 26s ease-in-out infinite alternate}
+  .b2{width:46vmax;height:46vmax; right:-18vmax; top:8vmax;
+      background:radial-gradient(circle at 60% 40%, rgba(255,61,143,.4), transparent 62%);
+      animation:drift2 31s ease-in-out infinite alternate}
+  .b3{width:40vmax;height:40vmax; left:6vmax; bottom:-14vmax;
+      background:radial-gradient(circle at 45% 45%, rgba(143,61,255,.42), transparent 62%);
+      animation:drift3 23s ease-in-out infinite alternate}
+  .b4{width:20vmax;height:20vmax; right:8vmax; bottom:4vmax;
+      background:radial-gradient(circle at 40% 40%, rgba(198,255,61,.5), transparent 60%);
+      animation:drift1 19s ease-in-out infinite alternate-reverse}
+  @keyframes drift1{to{transform:translate(6vmax,5vmax) scale(1.18)}}
+  @keyframes drift2{to{transform:translate(-7vmax,4vmax) scale(1.12)}}
+  @keyframes drift3{to{transform:translate(5vmax,-6vmax) scale(1.2)}}
+  body::after{ /* dot grid, fading downward */
+    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background-image:radial-gradient(rgba(244,246,255,.16) 1px, transparent 1.7px);
+    background-size:26px 26px;
+    -webkit-mask-image:radial-gradient(120% 90% at 50% 0%, rgba(0,0,0,.95), transparent 72%);
+            mask-image:radial-gradient(120% 90% at 50% 0%, rgba(0,0,0,.95), transparent 72%);
+  }
+  header::after{ /* flare line */
+    content:""; display:block; height:2px; margin:12px -4px 18px; border-radius:2px;
+    background:linear-gradient(90deg,transparent, var(--acid) 20%, var(--cy) 45%, var(--mag) 70%, var(--vio) 90%, transparent);
+    opacity:.8; filter:drop-shadow(0 0 6px rgba(61,232,255,.6));
+  }
+
+  /* ══════════════ header ══════════════ */
+  header{display:flex; align-items:center; gap:10px}
+  .brand{font:800 clamp(19px,4.5vw,24px)/1 var(--disp); letter-spacing:.02em; text-transform:lowercase}
+  .brand .sep{color:var(--mag); text-shadow:var(--glow-a)}
+  .brand .half{background:linear-gradient(92deg,var(--acid),var(--cy),var(--mag),var(--vio),var(--acid));
+    background-size:280% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:flare 9s linear infinite}
+  @keyframes flare{to{background-position:280% 0}}
+
+  .chip{margin-left:auto; font:700 10px/1 var(--mono); letter-spacing:.1em; text-transform:uppercase;
+    padding:7px 11px; border-radius:99px; color:var(--dim);
+    background:var(--glass); border:1px solid var(--line); white-space:nowrap; font-variant-numeric:tabular-nums}
+  .chip.on{color:#0b1200; background:linear-gradient(118deg,var(--acid),#9dff6a); border-color:transparent; box-shadow:var(--glow-a)}
+  .chip.warn{color:var(--amber); border-color:rgba(255,180,61,.45); background:rgba(255,180,61,.08)}
+  .chip.bad{color:var(--mag); border-color:rgba(255,61,143,.45); background:rgba(255,61,143,.08)}
+
+  /* ══════════════ hero ══════════════ */
+  .hero{text-align:center; padding:26px 6px 30px}
+  .mesh{width:min(240px,52vw); height:auto; display:block; margin:0 auto 18px;
+    filter:drop-shadow(0 0 14px rgba(61,232,255,.35))}
+  .kicker{font:700 11px/1.6 var(--mono); letter-spacing:.32em; text-transform:uppercase;
+    color:var(--dim); margin:0}
+  .kicker b{color:var(--acid); font-weight:700}
+  .display{
+    font:800 clamp(2.5rem,11.5vw,4.9rem)/0.96 var(--disp);
+    letter-spacing:-.015em; text-transform:uppercase; margin:14px 0 16px;
+  }
+  .display .grad{background:linear-gradient(92deg,var(--acid),var(--cy) 30%,var(--mag) 62%,var(--vio));
+    background-size:220% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:flare 7s linear infinite}
+  .lede{font:500 15px/1.65 var(--body); color:var(--dim); max-width:44ch; margin:0 auto}
+  .lede b{color:var(--ink); font-weight:600}
+
+  /* ══════════════ explainer steps + flow diagrams ══════════════ */
+  .steps{display:grid}
+  .step{display:flex; gap:14px; padding:11px 0; border-bottom:1px solid rgba(255,255,255,.075)}
+  .step:last-child{border-bottom:0}
+  .step .num{font:800 14px/1 var(--disp); color:#041018; flex:0 0 auto;
+    width:31px; height:31px; border-radius:11px; display:flex; align-items:center; justify-content:center;
+    background:var(--grad); box-shadow:0 8px 24px rgba(61,232,255,.32)}
+  .step .sc{flex:1; min-width:0}
+  .step .tx{font:400 13.5px/1.6 var(--body); color:var(--dim)}
+  .step .tx b{color:var(--ink); font-weight:600}
+  .step .tag{display:block; font:700 9.5px/1 var(--mono); letter-spacing:.24em;
+    text-transform:uppercase; color:var(--cy); margin:2px 0 6px; text-shadow:var(--glow-c)}
+  .flow{width:100%; max-width:330px; display:block; margin:13px auto 3px}
+  .flow .wire{stroke-dasharray:6 7; animation:dashflow 1.3s linear infinite}
+  @keyframes dashflow{to{stroke-dashoffset:-13}}
+  .flow .pulse{animation:softpulse 2.4s ease-in-out infinite}
+  @keyframes softpulse{0%,100%{opacity:.5}50%{opacity:1}}
+
+  /* ══════════════ panels (glass) ══════════════ */
+  .panel{
+    background:linear-gradient(180deg,rgba(255,255,255,.058),rgba(255,255,255,.026));
+    border:1px solid var(--line); border-radius:22px; padding:18px; margin-bottom:14px;
+    backdrop-filter:blur(18px) saturate(150%); -webkit-backdrop-filter:blur(18px) saturate(150%);
+    box-shadow:0 24px 70px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.09);
+  }
+  .panel h2{
+    font:700 11px/1 var(--mono); letter-spacing:.24em; text-transform:uppercase;
+    color:var(--dim2); margin:0 0 14px; display:flex; align-items:center; gap:9px;
+  }
+  .panel h2::before{content:""; width:9px; height:9px; border-radius:50%;
+    background:var(--grad); box-shadow:0 0 12px rgba(61,232,255,.85); flex:0 0 auto}
+  .row{display:flex; gap:10px}
+  .row>*{flex:1; min-width:0}
+
+  /* ══════════════ buttons ══════════════ */
+  button{
+    font:600 15px/1.2 var(--body); padding:15px 16px; min-height:52px;
+    border-radius:16px; border:1px solid var(--line);
+    background:var(--glass); color:var(--ink); cursor:pointer;
+    transition:transform .1s, box-shadow .2s, border-color .2s, opacity .12s;
+  }
+  button:active{transform:translateY(1px) scale(.99)}
   button:disabled{opacity:.4}
-  button.primary{background:var(--accent);border-color:var(--accent);color:#04101f}
+  button.primary{
+    background:linear-gradient(118deg,var(--acid),var(--cy) 58%,#9dff6a);
+    color:#041018; border-color:transparent; font-weight:700; position:relative; overflow:hidden;
+    box-shadow:0 10px 34px rgba(61,232,255,.3), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  button.primary::after{ /* glare sweep */
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.6) 50%,transparent 58%);
+    transform:translateX(-130%); transition:transform .55s ease;
+  }
+  button.primary:hover::after{transform:translateX(130%)}
   button.ghost{background:transparent}
-  button.small{min-height:40px;font-size:13px;padding:8px 12px;flex:0 0 auto}
-  textarea{width:100%;font:12px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;
-    background:#0a0c0f;color:var(--fg);border:1px solid var(--line);border-radius:11px;
-    padding:11px;resize:vertical;-webkit-appearance:none}
-  textarea:focus{outline:none;border-color:var(--accent)}
-  .code{min-height:76px}
-  label.opt{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--dim);
-    margin-top:12px;cursor:pointer}
-  label.opt input{width:20px;height:20px;accent-color:var(--accent);margin:0}
-  .hint{font-size:12px;color:var(--dim);margin:8px 0 0;line-height:1.4}
-  #log{height:34vh;min-height:150px;overflow-y:auto;display:flex;flex-direction:column;
-    gap:7px;-webkit-overflow-scrolling:touch}
-  .msg{max-width:86%;padding:8px 12px;border-radius:13px;font-size:14px;
-    word-break:break-word;white-space:pre-wrap}
-  .msg.me{align-self:flex-end;background:#1d3a5f;border-bottom-right-radius:4px}
-  .msg.them{align-self:flex-start;background:var(--panel2);border-bottom-left-radius:4px}
-  .msg.sys{align-self:center;background:transparent;color:var(--dim);font-size:12px;padding:2px 0}
-  .msg .who{display:block;font-size:10px;color:var(--dim);margin-bottom:2px}
-  .msg.queued{opacity:.75;border:1px dashed var(--warn)}
-  .composer{display:flex;gap:8px;margin-top:10px}
-  .composer input{flex:1;font:inherit;font-size:15px;padding:12px 13px;border-radius:11px;
-    background:#0a0c0f;border:1px solid var(--line);color:var(--fg);-webkit-appearance:none}
-  .composer input:focus{outline:none;border-color:var(--accent)}
-  .composer button{padding:12px 16px;min-width:56px}
-  .tbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
-    padding:11px 13px;border-radius:11px;border:1px dashed var(--line);background:transparent;
-    color:var(--dim);font-size:13px;font-weight:600;cursor:pointer;flex:1}
-  #xfer{display:flex;flex-direction:column;gap:8px;margin-top:11px}
-  .x{background:var(--panel2);border-radius:10px;padding:9px 11px;font-size:12px}
-  .x .n{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
-  .x .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg)}
-  .x .pc{color:var(--dim);font-variant-numeric:tabular-nums;flex-shrink:0}
-  .bar{height:4px;background:#0a0c0f;border-radius:99px;overflow:hidden}
-  .bar > i{display:block;height:100%;width:0;background:var(--accent);
-    transition:width .15s linear}
-  .bar.done > i{background:var(--ok)}
-  .bar.fail > i{background:var(--bad);width:100%!important}
-  .x a{color:var(--accent);text-decoration:none;font-weight:600}
-  .hidden{display:none!important}
-  .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);
-    transform:translate(-50%,20px);background:#e6edf3;color:#0b0d10;font-size:13px;
-    font-weight:650;padding:9px 18px;border-radius:99px;opacity:0;pointer-events:none;
-    transition:opacity .18s,transform .18s;z-index:99}
-  .toast.show{opacity:1;transform:translate(-50%,0)}
-  /* tabs */
-  .tabs{display:flex;gap:6px;margin-bottom:12px}
-  .tabs button{flex:1;min-height:42px;font-size:14px;padding:9px 6px;
-    border-radius:10px;background:var(--panel);color:var(--dim)}
-  .tabs button.sel{background:var(--accent);border-color:var(--accent);color:#04101f}
-  .tabs button .dot{display:inline-block;min-width:16px;padding:0 4px;margin-left:4px;
-    font-size:10px;background:rgba(0,0,0,.25);border-radius:99px}
-  /* people */
-  .prow{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}
+  button.small{min-height:42px; font-size:13px; padding:10px 14px; border-radius:13px}
+  button.small.primary{font-weight:700}
+
+  .tbtn{display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    padding:13px 14px; border-radius:16px; border:1px dashed rgba(255,255,255,.22);
+    background:transparent; color:var(--dim); font:600 13px/1 var(--body); cursor:pointer; flex:1}
+  .tbtn:hover{border-color:var(--cy); color:var(--cy)}
+
+  /* ══════════════ inputs ══════════════ */
+  textarea{
+    width:100%; font:12px/1.45 var(--mono);
+    background:rgba(2,3,7,.6); color:var(--ink);
+    border:1px solid var(--line); border-radius:15px; padding:13px;
+    resize:vertical; -webkit-appearance:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  textarea:focus{outline:none; border-color:var(--cy);
+    box-shadow:0 0 0 3px rgba(61,232,255,.18), var(--glow-c)}
+  .code{min-height:78px}
+  input.nick{font:500 16px/1 var(--body); padding:12px 13px; border-radius:14px; flex:1;
+    background:rgba(2,3,7,.6); border:1px solid var(--line); color:var(--ink); -webkit-appearance:none; min-width:0;
+    transition:border-color .15s, box-shadow .15s}
+  input.nick:focus{outline:none; border-color:var(--cy); box-shadow:0 0 0 3px rgba(61,232,255,.18)}
+  label.opt{display:flex; align-items:flex-start; gap:11px; font:500 13px/1.5 var(--body);
+    color:var(--dim); margin-top:14px; cursor:pointer}
+  label.opt input{width:21px; height:21px; margin:1px 0 0; accent-color:var(--acid); flex:0 0 auto}
+  .hint{font:400 12.5px/1.65 var(--body); color:var(--dim2); margin:10px 0 0}
+  .hint b, .hint strong{color:var(--dim); font-weight:600}
+  #myFp{font:700 13px/1 var(--mono); color:var(--cy); align-self:center;
+    text-shadow:var(--glow-c); letter-spacing:.04em; white-space:nowrap}
+
+  /* ══════════════ tabs ══════════════ */
+  .tabs{display:flex; gap:7px; margin-bottom:14px; padding:6px;
+    background:var(--glass); border:1px solid var(--line); border-radius:19px;
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px)}
+  .tabs button{flex:1; min-height:46px; font:600 14px/1 var(--body); padding:12px 4px;
+    border:0; background:transparent; color:var(--dim); border-radius:13px;
+    transition:color .15s, background .2s, box-shadow .2s}
+  .tabs button:active{transform:none}
+  .tabs button.sel{background:linear-gradient(118deg,var(--acid),var(--cy) 62%,#9dff6a);
+    color:#041018; font-weight:700; box-shadow:0 8px 26px rgba(61,232,255,.35)}
+  .tabs .dot{display:inline-block; min-width:17px; margin-left:5px; padding:2px 5px;
+    font:700 10px/1 var(--mono); border-radius:99px; background:rgba(0,0,0,.22)}
+  .tabs button:not(.sel) .dot{background:rgba(255,255,255,.1)}
+
+  /* ══════════════ chat ══════════════ */
+  #log{
+    height:clamp(240px,38svh,460px); overflow-y:auto; display:flex; flex-direction:column; gap:8px;
+    -webkit-overflow-scrolling:touch; padding:4px 2px;
+    background:radial-gradient(rgba(244,246,255,.05) 1px, transparent 1.7px);
+    background-size:22px 22px; border-radius:14px;
+  }
+  .msg{max-width:88%; padding:11px 15px; border-radius:19px; font-size:15px;
+    word-break:break-word; white-space:pre-wrap; line-height:1.45}
+  .msg .who{display:block; font:700 9.5px/1 var(--mono); letter-spacing:.14em; text-transform:uppercase;
+    color:rgba(255,255,255,.75); margin-bottom:5px}
+  .msg.me{align-self:flex-end; color:#fff;
+    background:linear-gradient(135deg,rgba(61,232,255,.92),rgba(143,61,255,.92));
+    border-bottom-right-radius:6px; box-shadow:0 14px 34px rgba(61,232,255,.24)}
+  .msg.me .who{color:rgba(255,255,255,.66)}
+  .msg.them{align-self:flex-start; background:rgba(255,255,255,.075);
+    border:1px solid var(--line); border-bottom-left-radius:6px}
+  .msg.sys{align-self:center; background:transparent; padding:3px 0;
+    font:400 10.5px/1.6 var(--mono); letter-spacing:.06em; color:var(--dim2)}
+  .composer{display:flex; gap:9px; margin-top:12px}
+  .composer input{flex:1; font:500 15px/1 var(--body); padding:14px 15px; border-radius:16px;
+    background:rgba(2,3,7,.6); border:1px solid var(--line); color:var(--ink); -webkit-appearance:none;
+    transition:border-color .15s, box-shadow .15s}
+  .composer input:focus{outline:none; border-color:var(--cy);
+    box-shadow:0 0 0 3px rgba(61,232,255,.18)}
+  .composer button{padding:14px 18px; min-width:60px}
+
+  /* ══════════════ people ══════════════ */
+  .prow{display:flex; align-items:center; gap:12px; padding:13px 2px;
+    border-bottom:1px solid rgba(255,255,255,.075)}
   .prow:last-child{border-bottom:0}
-  .prow .nm{flex:1;min-width:0}
-  .prow .nm b{font-weight:600}
-  .prow .fp{color:var(--dim);font-size:11px;font-family:ui-monospace,Menlo,monospace}
-  .st{font-size:11px;padding:3px 8px;border-radius:99px;border:1px solid var(--line);
-    color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
-  .st.on{color:var(--ok);border-color:#1f4429;background:#0f1d13}
-  .st.via{color:var(--warn);border-color:#3d3115;background:#1c1710}
-  .st.off{color:var(--dim)}
-  .st.bad{color:var(--bad);border-color:#44201d;background:#1d1111}
-  input.nick{font:inherit;font-size:14px;padding:9px 11px;border-radius:10px;flex:1;
-    background:#0a0c0f;border:1px solid var(--line);color:var(--fg);-webkit-appearance:none;min-width:0}
-  /* overlay */
-  #overlay{position:fixed;inset:0;background:rgba(5,7,9,.86);z-index:50;
-    display:flex;align-items:center;justify-content:center;padding:16px}
-  #overlay .box{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--line);
-    border-radius:16px;padding:16px}
-  #overlay h2{font-size:13px;text-transform:uppercase;letter-spacing:.7px;color:var(--dim);
-    margin:0 0 10px;font-weight:600}
-  /* sites */
-  #siteView{border:1px solid var(--line);border-radius:12px;background:#0a0c0f;
-    width:100%;height:52vh;min-height:260px}
-  table{border-collapse:collapse;font-size:12px}
-  td,th{border:1px solid #2a323d;padding:4px 8px;text-align:left}
-  th{color:var(--dim);font-weight:600}
+  .prow .nm{flex:1; min-width:0}
+  .prow .nm b{font:600 17px/1.15 var(--body); letter-spacing:.01em; display:block;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .prow .fp{font:400 11px/1.4 var(--mono); color:var(--dim2); letter-spacing:.05em}
+  .st{font:700 9.5px/1 var(--mono); letter-spacing:.09em; text-transform:uppercase;
+    padding:7px 10px; border-radius:99px; border:1px solid var(--line);
+    color:var(--dim); white-space:nowrap; font-variant-numeric:tabular-nums}
+  .st.on{color:var(--acid); border-color:rgba(198,255,61,.4); background:rgba(198,255,61,.08);
+    box-shadow:0 0 16px rgba(198,255,61,.14)}
+  .st.via{color:var(--amber); border-color:rgba(255,180,61,.4); background:rgba(255,180,61,.08)}
+  .st.off{color:var(--dim2)}
+  .st.bad{color:var(--mag); border-color:rgba(255,61,143,.45); background:rgba(255,61,143,.08)}
+
+  /* ══════════════ files ══════════════ */
+  #xfer{display:flex; flex-direction:column; gap:9px; margin-top:12px}
+  .x{background:rgba(2,3,7,.5); border:1px solid var(--line); border-radius:15px;
+    padding:11px 13px; font-size:12px}
+  .x .n{display:flex; justify-content:space-between; gap:8px; margin-bottom:8px}
+  .x .nm{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink)}
+  .x .pc{color:var(--dim); font:700 10.5px/1.4 var(--mono); letter-spacing:.05em; flex-shrink:0;
+    font-variant-numeric:tabular-nums}
+  .bar{height:5px; background:rgba(255,255,255,.08); border-radius:99px; overflow:hidden}
+  .bar > i{display:block; height:100%; width:0; border-radius:99px;
+    background:linear-gradient(90deg,var(--acid),var(--cy));
+    box-shadow:0 0 12px rgba(61,232,255,.6); transition:width .15s linear}
+  .bar.done > i{background:linear-gradient(90deg,var(--acid),#6aff8a)}
+  .bar.fail > i{background:linear-gradient(90deg,var(--mag),#ff7a5c); width:100%!important}
+  .x a{color:var(--cy); text-decoration:none; font-weight:700}
+
+  /* ══════════════ sites ══════════════ */
+  #siteView{border:1px solid var(--line); border-radius:18px; background:#04050a;
+    width:100%; height:clamp(300px,56svh,520px);
+    box-shadow:inset 0 0 60px rgba(61,232,255,.05)}
+
+  /* ══════════════ overlays ══════════════ */
+  #overlay,#overlayAccept{position:fixed; inset:0; z-index:50;
+    display:flex; align-items:center; justify-content:center; padding:16px;
+    background:rgba(3,4,8,.62);
+    backdrop-filter:blur(16px) saturate(140%); -webkit-backdrop-filter:blur(16px) saturate(140%)}
+  #overlay .box, #overlayAccept .box{width:100%; max-width:520px;
+    background:linear-gradient(180deg,rgba(18,20,30,.92),rgba(8,9,15,.92));
+    border:1px solid rgba(255,255,255,.14); border-radius:24px; padding:18px;
+    box-shadow:0 40px 120px rgba(0,0,0,.7), 0 0 60px rgba(61,232,255,.08)}
+  #overlay h2, #overlayAccept h2{
+    font:700 11px/1 var(--mono); letter-spacing:.24em; text-transform:uppercase;
+    color:var(--dim2); margin:0 0 12px; display:flex; align-items:center; gap:9px}
+  #overlay h2::before, #overlayAccept h2::before{content:""; width:9px; height:9px; border-radius:50%;
+    background:var(--grad); box-shadow:0 0 12px rgba(61,232,255,.85)}
+
+  /* ══════════════ toast ══════════════ */
+  .toast{position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 26px);
+    transform:translate(-50%,22px);
+    background:rgba(8,10,16,.9); color:var(--ink);
+    border:1px solid rgba(198,255,61,.5); border-radius:99px;
+    font:600 13px/1 var(--body); padding:12px 20px;
+    box-shadow:0 18px 50px rgba(0,0,0,.6), var(--glow-a);
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; z-index:99}
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+
+  .hidden{display:none!important}
+
+  /* ══════════════ motion mercy ══════════════ */
+  @media (prefers-reduced-motion: reduce){
+    .b1,.b2,.b3,.b4,.brand .half,.display .grad,button.primary::after,.flow .wire,.flow .pulse{animation:none!important; transition:none!important}
+  }
+  /* ══════════════ wide screens ══════════════ */
+  @media (min-width:700px){
+    body{padding-top:34px}
+    .hero{padding:44px 8px 46px}
+    .panel{padding:22px}
+  }
 </style>
 </head>
 <body>
 
+<div class="blobs" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
+
 <header>
-  <h1>peer-net</h1>
+  <div class="brand"><span class="half">peer</span><span class="sep">·</span><span class="half">net</span></div>
   <span id="status" class="chip">idle</span>
 </header>
 
 <!-- ══ HOME ═══════════════════════════════════════════ -->
 <section id="home">
+  <div class="hero">
+    <svg class="mesh" viewBox="0 0 240 120" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="mg" x1="0" y1="0" x2="240" y2="120" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#c6ff3d"/><stop offset=".5" stop-color="#3de8ff"/><stop offset="1" stop-color="#ff3d8f"/>
+        </linearGradient>
+      </defs>
+      <path d="M30 60 L90 18 L150 62 L210 24 M30 60 L150 62 M90 18 L150 62 M150 62 L210 100 L90 104 M30 60 L90 104 M210 24 L210 100" stroke="url(#mg)" stroke-opacity=".5" stroke-width="1.5"/>
+      <circle cx="30" cy="60" r="7" fill="#3de8ff"/>
+      <circle cx="90" cy="18" r="7" fill="#c6ff3d"/>
+      <circle cx="150" cy="62" r="9" fill="#ff3d8f"/>
+      <circle cx="210" cy="24" r="6" fill="#8f3dff"/>
+      <circle cx="210" cy="100" r="6" fill="#3de8ff"/>
+      <circle cx="90" cy="104" r="6" fill="#ffb43d"/>
+    </svg>
+    <p class="kicker">no servers <b>·</b> no accounts <b>·</b> one file</p>
+    <h1 class="display">Mesh chat<br><span class="grad">pocket-sized</span></h1>
+    <p class="lede">Your crew's private net, <b>phone to phone</b>. Messages sealed
+      end-to-end, relayed through friends who are awake, and held in outboxes for
+      friends who aren't. The network is literally <b>whoever's online</b>.</p>
+  </div>
+
   <div class="panel">
-    <h2>you</h2>
+    <h2>What this is</h2>
+    <div class="steps">
+      <div class="step"><span class="num">1</span>
+        <div class="sc"><div class="tx"><span class="tag">the handshake</span>
+          Trade <b>one text blob</b> per friend through any chat app. That blob is the
+          entire onboarding — no account, no server, no app store.</div>
+        <svg class="flow" viewBox="0 0 340 92" aria-hidden="true">
+          <defs><linearGradient id="fg1" x1="0" y1="0" x2="340" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#c6ff3d"/><stop offset=".55" stop-color="#3de8ff"/><stop offset="1" stop-color="#ff3d8f"/>
+          </linearGradient></defs>
+          <g>
+            <rect x="18" y="16" width="32" height="58" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.4)"/>
+            <rect x="23" y="23" width="22" height="40" rx="4" fill="rgba(61,232,255,.28)"/>
+          </g>
+          <line class="wire" x1="54" y1="45" x2="88" y2="45" stroke="#3de8ff" stroke-width="1.6"/>
+          <rect x="92" y="29" width="152" height="32" rx="16" fill="rgba(0,0,0,.45)" stroke="url(#fg1)"/>
+          <text x="168" y="50" text-anchor="middle" fill="#c6ff3d" font-family="ui-monospace,Menlo,monospace" font-size="11">PN2:8f3a…</text>
+          <text x="168" y="76" text-anchor="middle" fill="#78829f" font-family="ui-monospace,Menlo,monospace" font-size="8" letter-spacing="2">ANY CHAT APP</text>
+          <line class="wire" x1="248" y1="45" x2="284" y2="45" stroke="#ff3d8f" stroke-width="1.6"/>
+          <polygon points="282,40 291,45 282,50" fill="#ff3d8f"/>
+          <g>
+            <rect x="292" y="16" width="32" height="58" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.4)"/>
+            <rect x="297" y="23" width="22" height="40" rx="4" fill="rgba(255,61,143,.28)"/>
+          </g>
+          <text x="34" y="88" text-anchor="middle" fill="#78829f" font-family="ui-monospace,Menlo,monospace" font-size="8" letter-spacing="2">YOU</text>
+          <text x="308" y="88" text-anchor="middle" fill="#78829f" font-family="ui-monospace,Menlo,monospace" font-size="8" letter-spacing="2">FRIEND</text>
+        </svg></div></div>
+      <div class="step"><span class="num">2</span>
+        <div class="sc"><div class="tx"><span class="tag">the mesh</span>
+          After that, everyone dials everyone <b>through the mesh itself</b> — no more
+          blobs. Messages are <b>sealed end-to-end</b>, per recipient, signed by the sender.</div>
+        <svg class="flow" viewBox="0 0 340 140" aria-hidden="true">
+          <defs><linearGradient id="fg2" x1="0" y1="0" x2="340" y2="140" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#c6ff3d"/><stop offset=".5" stop-color="#3de8ff"/><stop offset="1" stop-color="#ff3d8f"/>
+          </linearGradient></defs>
+          <g stroke="url(#fg2)" stroke-opacity=".45" stroke-width="1.5">
+            <line x1="40" y1="38" x2="170" y2="26"/><line x1="170" y1="26" x2="300" y2="52"/>
+            <line x1="40" y1="38" x2="82" y2="112"/><line x1="82" y1="112" x2="244" y2="118"/>
+            <line x1="244" y1="118" x2="300" y2="52"/><line x1="170" y1="26" x2="244" y2="118"/>
+            <line x1="170" y1="26" x2="82" y2="112"/><line x1="40" y1="38" x2="300" y2="52"/>
+          </g>
+          <circle cx="40" cy="38" r="8" fill="#3de8ff"/>
+          <g class="pulse"><circle cx="170" cy="26" r="14" fill="#c6ff3d" opacity=".22"/>
+          <circle cx="170" cy="26" r="8" fill="#c6ff3d"/></g>
+          <circle cx="300" cy="52" r="8" fill="#ff3d8f"/>
+          <circle cx="82" cy="112" r="8" fill="#8f3dff"/>
+          <circle cx="244" cy="118" r="8" fill="#ffb43d"/>
+          <text x="170" y="60" text-anchor="middle" fill="#78829f" font-family="ui-monospace,Menlo,monospace" font-size="8" letter-spacing="2">EVERYONE DIALS EVERYONE</text>
+        </svg></div></div>
+      <div class="step"><span class="num">3</span>
+        <div class="sc"><div class="tx"><span class="tag">the outbox</span>
+          A friend asleep? Awake peers <b>hold sealed copies</b> — unreadable to the
+          carrier — and hand them over the moment your friend returns. It's a
+          <b>live</b> net: when every phone sleeps, nothing flows.</div>
+        <svg class="flow" viewBox="0 0 340 100" aria-hidden="true">
+          <defs><linearGradient id="fg3" x1="0" y1="0" x2="340" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#c6ff3d"/><stop offset="1" stop-color="#3de8ff"/>
+          </linearGradient></defs>
+          <g class="pulse">
+            <rect x="26" y="20" width="32" height="58" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.45)"/>
+            <rect x="31" y="27" width="22" height="40" rx="4" fill="rgba(198,255,61,.32)"/>
+          </g>
+          <text x="42" y="92" text-anchor="middle" fill="#78829f" font-family="ui-monospace,Menlo,monospace" font-size="8" letter-spacing="2">AWAKE PEER</text>
+          <line class="wire" x1="62" y1="45" x2="118" y2="45" stroke="url(#fg3)" stroke-width="1.6"/>
+          <rect x="122" y="30" width="46" height="30" rx="6" fill="rgba(0,0,0,.45)" stroke="url(#fg3)"/>
+          <path d="M122 32 l23 15 l23 -15" fill="none" stroke="#3de8ff" stroke-width="1.4"/>
+          <circle cx="145" cy="44" r="4.5" fill="#ff3d8f"/>
+          <text x="145" y="76" text-anchor="middle" fill="#78829f" font-family="ui-monospace,Menlo,monospace" font-size="8" letter-spacing="2">SEALED · UNREADABLE</text>
+          <line class="wire" x1="172" y1="45" x2="256" y2="45" stroke="#ff3d8f" stroke-width="1.6"/>
+          <polygon points="254,40 263,45 254,50" fill="#ff3d8f"/>
+          <g opacity=".45">
+            <rect x="268" y="20" width="32" height="58" rx="8" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.25)"/>
+          </g>
+          <text x="284" y="16" text-anchor="middle" fill="#78829f" font-family="ui-monospace,Menlo,monospace" font-size="9" letter-spacing="3">z z z</text>
+          <text x="284" y="92" text-anchor="middle" fill="#78829f" font-family="ui-monospace,Menlo,monospace" font-size="8" letter-spacing="2">ASLEEP FRIEND</text>
+        </svg></div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>You</h2>
     <div class="row">
       <input class="nick" id="nickInput" placeholder="nickname…">
-      <span class="fp" id="myFp" style="align-self:center"></span>
+      <span class="fp" id="myFp"></span>
     </div>
     <p class="hint" id="identHint"></p>
   </div>
+
   <div class="panel">
     <h2>Start</h2>
     <div class="row">
@@ -148,10 +442,9 @@
       <span>Public STUN — needed over the internet (stateless, sees no data)</span>
     </label>
     <p class="hint">
-      No accounts, no servers. Trade one text blob per friend through any chat.
-      Members then mesh automatically: everyone gets a direct channel, messages
-      relay through awake friends, and offline friends get messages from outboxes
-      carried by whoever is awake. Install to your home screen — storage survives.
+      Trade one text blob per friend through any chat app. Everyone after that
+      meshes automatically: direct channels, relayed delivery, presence, outboxes.
+      <b>Add to Home Screen</b> — required on iOS so your identity survives.
     </p>
   </div>
 </section>
@@ -161,15 +454,15 @@
   <div class="panel">
     <h2>Step 1 · send this invite</h2>
     <textarea id="hostOffer" class="code" readonly rows="4"></textarea>
-    <div class="row" style="margin-top:9px">
+    <div class="row" style="margin-top:10px">
       <button class="primary" id="copyHostOffer">Copy</button>
     </div>
-    <p class="hint">Paste into any chat. One friend per invite.</p>
+    <p class="hint">Paste it into any chat. One friend per invite.</p>
   </div>
   <div class="panel">
     <h2>Step 2 · paste their reply</h2>
     <textarea id="hostAnswer" class="code" rows="4" placeholder="paste the reply here…"></textarea>
-    <div class="row" style="margin-top:9px">
+    <div class="row" style="margin-top:10px">
       <button class="primary" id="hostConnect">Connect</button>
       <button class="ghost" data-go="home">Cancel</button>
     </div>
@@ -181,7 +474,7 @@
   <div class="panel">
     <h2>Step 1 · paste their invite</h2>
     <textarea id="joinOffer" class="code" rows="4" placeholder="paste the invite here…"></textarea>
-    <div class="row" style="margin-top:9px">
+    <div class="row" style="margin-top:10px">
       <button class="primary" id="joinReply">Generate reply</button>
       <button class="ghost" data-go="home">Cancel</button>
     </div>
@@ -189,7 +482,7 @@
   <div class="panel hidden" id="joinOutPanel">
     <h2>Step 2 · send this back</h2>
     <textarea id="joinAnswer" class="code" readonly rows="4"></textarea>
-    <div class="row" style="margin-top:9px">
+    <div class="row" style="margin-top:10px">
       <button class="primary" id="copyJoinAnswer">Copy</button>
     </div>
     <p class="hint">Waiting for them to connect…</p>
@@ -219,21 +512,22 @@
     <div class="panel">
       <h2>People</h2>
       <div id="people"></div>
-      <div class="row" style="margin-top:12px">
+      <div class="row" style="margin-top:14px">
         <button id="inviteBtn" class="small">＋ invite a friend</button>
         <button id="acceptBtn" class="small">⇄ accept their invite</button>
       </div>
-      <div class="row" style="margin-top:6px">
+      <div class="row" style="margin-top:7px">
         <button id="syncBtn" class="small ghost">force outbox sync</button>
       </div>
     </div>
     <div class="panel">
       <h2>Legend</h2>
-      <p class="hint" style="margin-top:0">
-        <span class="st on">direct · 38 ms</span> live channel to that phone &nbsp;
-        <span class="st via">via ayşe</span> second-hand presence — a friend is
-        connected to them &nbsp; <span class="st off">offline · 3 h</span> last
-        heard from directly.
+      <p class="hint" style="margin:0; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center">
+        <span class="st on">direct · 38 ms</span>
+        <span class="st via">via ayşe</span>
+        <span class="st off">offline · 3 h</span>
+        <span style="flex-basis:100%">second-hand presence means a friend is connected to them;
+        offline = last heard directly.</span>
       </p>
     </div>
   </div>
@@ -257,7 +551,7 @@
   <div id="tab-sites" class="hidden">
     <div class="panel">
       <h2>Sites</h2>
-      <div class="row" style="margin-bottom:10px">
+      <div class="row" style="margin-bottom:12px">
         <button id="loadSite" class="small">group health (built-in)</button>
       </div>
       <iframe id="siteView" sandbox="allow-scripts"></iframe>
@@ -272,30 +566,30 @@
   <div class="box">
     <h2>Invite · step 1</h2>
     <textarea id="ovOffer" class="code" readonly rows="4"></textarea>
-    <div class="row" style="margin:9px 0 14px">
+    <div class="row" style="margin:10px 0 16px">
       <button class="primary small" id="ovCopy">Copy</button>
       <button class="ghost small" id="ovCancel">Cancel</button>
     </div>
     <h2>Invite · step 2 · paste their reply</h2>
     <textarea id="ovAnswer" class="code" rows="4" placeholder="paste the reply here…"></textarea>
-    <div class="row" style="margin-top:9px">
+    <div class="row" style="margin-top:10px">
       <button class="primary small" id="ovConnect">Connect</button>
     </div>
   </div>
 </div>
 
-<!-- ══ ACCEPT OVERLAY ═════════════════════════════ -->
+<!-- ══ ACCEPT OVERLAY ═══════════════════════════════ -->
 <div id="overlayAccept" class="hidden">
   <div class="box">
     <h2>Accept · paste their invite</h2>
     <textarea id="ovAcceptIn" class="code" rows="4" placeholder="paste their invite here…"></textarea>
-    <div class="row" style="margin:9px 0">
+    <div class="row" style="margin:10px 0">
       <button class="primary small" id="ovAcceptGen">Generate reply</button>
       <button class="ghost small" id="ovAcceptClose">Close</button>
     </div>
     <h2>Send this back</h2>
     <textarea id="ovAcceptOut" class="code hidden" readonly rows="4"></textarea>
-    <div class="row" style="margin-top:9px">
+    <div class="row" style="margin-top:10px">
       <button class="primary small hidden" id="ovAcceptCopy">Copy</button>
     </div>
     <p class="hint">They paste it into their “Connect” box. Useful when a friend
@@ -304,6 +598,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
 
 <script>
 (() => {
@@ -1042,25 +1337,37 @@ function failXfer(id){
 /* ════════════════ sites + analytics ═══════════════ */
 
 const SITE_HTML = [
-  '<!doctype html><html><head><meta charset="utf-8"><style>',
-  'body{background:#0a0c0f;color:#e6edf3;font:14px/1.5 -apple-system,Roboto,sans-serif;padding:14px;margin:0}',
-  'h3{margin:0 0 10px;font-size:15px}table{border-collapse:collapse;font-size:12px;width:100%}',
-  'td,th{border:1px solid #2a323d;padding:4px 8px;text-align:left}',
-  'th{color:#8b949e}.ok{color:#3fb950}.dim{color:#8b949e}',
+  '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>',
+  'body{background:#04050a;color:#f4f6ff;font:14px/1.55 -apple-system,Roboto,sans-serif;padding:16px;margin:0}',
+  'body::before{content:"";position:fixed;inset:0;pointer-events:none;background:',
+  'radial-gradient(60% 40% at 18% 0%,rgba(61,232,255,.1),transparent 60%),',
+  'radial-gradient(50% 40% at 92% 18%,rgba(255,61,143,.09),transparent 60%)}',
+  '.sub{font:700 9px/1 ui-monospace,Menlo,monospace;letter-spacing:.3em;text-transform:uppercase;color:#78829f;margin:0 0 8px}',
+  'h3{margin:0 0 16px;font:800 17px/1.2 Syne,"Arial Black",sans-serif;letter-spacing:.01em;text-transform:uppercase}',
+  'h3 span{background:linear-gradient(92deg,#c6ff3d,#3de8ff 40%,#ff3d8f 72%,#8f3dff);',
+  '-webkit-background-clip:text;background-clip:text;color:transparent}',
+  '#main{position:relative}',
+  'table{border-collapse:collapse;font:12.5px/1.5 ui-monospace,Menlo,monospace;width:100%}',
+  'td,th{border:1px solid rgba(255,255,255,.11);padding:7px 10px;text-align:left}',
+  'th{color:#8a93b2;font-weight:700;letter-spacing:.09em;text-transform:uppercase;font-size:9.5px}',
+  '.ok{color:#c6ff3d;text-shadow:0 0 12px rgba(198,255,61,.45)}',
+  '.dim{color:#78829f}',
+  'p{font:11px/1.6 ui-monospace,Menlo,monospace}',
   '</style></head><body>',
-  '<h3>group health — live from the mesh</h3>',
+  '<p class="sub">live from the mesh</p>',
+  '<h3>group <span>health</span></h3>',
   '<div id="main" class="dim">requesting metrics…</div>',
   '<scr'+'ipt>',
-  "parent.postMessage({topic:'metrics'}, '*');",
-  "onmessage = e => { const d = e.data.metrics; if (!d) return; render(d); };",
-  "function render(d){",
-  "  let h = '<table><tr><th>peer</th><th>state</th><th>rtt</th><th>held msgs</th></tr>';",
-  "  d.members.forEach(m => { h += '<tr><td>'+m.n+' <span class=dim>#'+m.id.slice(0,6)+'</span></td>'+",
-  "    '<td class='+(m.direct?'ok':'dim')+'>'+(m.direct?'direct':'routed/off')+'</td>'+",
-  "    '<td>'+(m.rtt!=null?m.rtt+' ms':'—')+'</td><td>'+m.held+'</td></tr>'; });",
-  "  h += '</table><p class=dim>'+d.counts.copies+' sealed copies made · '+d.counts.envFwd+' relayed frames · '+d.counts.sigFail+' bad sigs</p>';",
-  "  document.getElementById('main').innerHTML = h;",
-  "}",
+  "  parent.postMessage({topic:'metrics'}, '*');",
+  "  onmessage = e => { const d = e.data.metrics; if (!d) return; render(d); };",
+  "  function render(d){",
+  "    let h = '<table><tr><th>peer</th><th>state</th><th>rtt</th><th>held msgs</th></tr>';",
+  "    d.members.forEach(m => { h += '<tr><td>'+m.n+' <span class=dim>#'+m.id.slice(0,6)+'</span></td>'+",
+  "      '<td class='+(m.direct?'ok':'dim')+'>'+(m.direct?'direct':'routed/off')+'</td>'+",
+  "      '<td>'+(m.rtt!=null?m.rtt+' ms':'—')+'</td><td>'+m.held+'</td></tr>'; });",
+  "    h += '</table><p class=dim>'+d.counts.copies+' sealed copies made · '+d.counts.envFwd+' relayed frames · '+d.counts.sigFail+' bad sigs</p>';",
+  "    document.getElementById('main').innerHTML = h;",
+  "  }",
   '<\/scr'+'ipt></body></html>'
 ].join('');
 
@@ -1305,6 +1612,7 @@ $('#nickInput').addEventListener('change', async () => {
 })();
 
 })();
+
 </script>
 </body>
 </html>
