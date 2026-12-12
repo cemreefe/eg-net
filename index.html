@@ -1888,10 +1888,10 @@ function sendAnswerPacket(d){
 async function receiveAnswerPacket(d){
   if (!d || !d.r || !d.at || Date.now() - d.at > ANSWER_TTL) return;
   if (d.t === 'answer-ack') { ansAckCollect?.(d); return; }
-  if (d.t !== 'answer' || answerBusy.has(d.r) || !pendingInvites.size) return;
+  if (d.t !== 'answer' || answerBusy.has(d.r)) return;
   let offer;
   try { offer = decode(d.blob); } catch { return; }
-  if (offer.q ? !pendingInvites.has(offer.q) : pendingInvites.size !== 1) return;
+  if (offer.q ? (!pendingInvites.has(offer.q) && !acceptedInvites.has(offer.q)) : pendingInvites.size !== 1) return;
   answerBusy.add(d.r);
   let ok = true, err = null;
   try { await completeInvite(d.blob); }
@@ -1966,8 +1966,12 @@ async function checkHashAnswer(){
   if (!m) return false;
   try { history.replaceState(null,'',location.pathname + location.search); } catch {}
   const blob = m[1];
-  if (pendingInvites.size){      // same tab that created the invite
-    try { await completeInvite(blob); toast('Connected — reply link accepted'); }
+  let reply;
+  try { reply = decode(blob); } catch(e){ toast(e.message); return true; }
+  const ownsReply = reply.q ? (pendingInvites.has(reply.q) || acceptedInvites.has(reply.q))
+    : pendingInvites.size === 1;
+  if (ownsReply){
+    try { await completeInvite(blob); toast('Reply accepted — see People for connection status'); }
     catch(e){ toast(e.message); }
     return true;
   }
@@ -1990,6 +1994,7 @@ function checkHashInvite(){
 }
 window.addEventListener('hashchange', checkHash);  // same-tab hash nav doesn't reboot
 
+const acceptedInvites = new Map(); // inviteId -> exact accepted answer, for duplicate delivery
 const pendingInvites = new Map();  // inviteId (q) -> {pc, dc}; many can wait at once
 let lastInviteId = null;           // the overlay's cancel targets the newest
 
@@ -2010,9 +2015,16 @@ async function completeInvite(answerStr){
   const o = decode(answerStr);            // {q, a, id, n, m, mt, e, s}
   let pendId = o.q;
   if (!pendId && pendingInvites.size === 1) pendId = [...pendingInvites.keys()][0];  // legacy blob
+  if (pendId && acceptedInvites.has(pendId)){
+    if (acceptedInvites.get(pendId) === encode(o)) return;
+    throw new Error('This invite was already used by another reply. Create a separate invite for each friend.');
+  }
   const pend = pendId ? pendingInvites.get(pendId) : null;
-  if (!pend) throw new Error('No matching invite \u2014 ask for a fresh link');
-  pendingInvites.delete(pendId);
+  if (!pend) throw new Error('This tab does not hold that invite. Return to the original inviting tab and paste the reply there. If that tab was refreshed or closed, create a new invite and get a new reply.');
+  if (pend.completing) return pend.completing;
+  pend.completing = (async () => {
+  // Keep the invite retryable if the browser rejects the answer.
+  await pend.pc.setRemoteDescription({type:'answer', sdp: o.a});
   purgeStale(o.id);
   await adoptMesh(o.m, o.mt);
   if (!keyring.has(o.id)){
@@ -2021,7 +2033,12 @@ async function completeInvite(answerStr){
     broadcastIntro(o.id);                 // tell the mesh about the newcomer
   }
   wireChan(o.id, pend.dc, pend.pc, false);
-  await pend.pc.setRemoteDescription({type:'answer', sdp: o.a});
+  acceptedInvites.set(pendId, encode(o));
+  if (acceptedInvites.size > 100) acceptedInvites.delete(acceptedInvites.keys().next().value);
+  pendingInvites.delete(pendId);
+  })();
+  try { await pend.completing; }
+  finally { pend.completing = null; }
 }
 function inviteAbort(){
   for (const [,p] of pendingInvites){ try{ p.pc.close(); }catch{} }
