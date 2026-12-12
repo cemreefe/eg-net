@@ -489,7 +489,7 @@
       <span class="fp" id="myFp"></span>
     </div>
     <div class="row" style="margin-top:9px">
-      <input class="nick" id="meshInput" placeholder="name this mesh… (the inviter decides)">
+      <input class="nick" id="meshInput" placeholder="name this mesh… (any member can rename it)">
     </div>
     <p class="hint" id="identHint"></p>
   </div>
@@ -625,6 +625,7 @@
     </div>
     <div class="panel">
       <h2>Identity on the mesh</h2>
+      <p class="hint">There is no owner or admin. Starting a mesh gives no special permissions; any member can rename it.</p>
       <div class="row">
         <input class="nick" id="pplNick" placeholder="rename yourself…">
       </div>
@@ -635,14 +636,14 @@
       everyone, sealed per recipient. Mesh renames follow the newest one.</p>
     </div>
     <div class="panel">
-      <h2>Legend</h2>
+      <details><summary>Connection status examples (not members)</summary>
       <p class="hint" style="margin:0; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center">
         <span class="st on">direct · 38 ms</span>
         <span class="st via">via ayşe</span>
         <span class="st off">offline · 3 h</span>
         <span style="flex-basis:100%">second-hand presence means a friend is connected to them;
         offline = last heard directly.</span>
-      </p>
+      </p></details>
     </div>
   </div>
 
@@ -916,13 +917,12 @@
 <section id="delivered" class="hidden">
   <div class="hero" style="padding-top:40px">
     <p class="kicker">reply link <b>·</b> delivered</p>
-    <h1 class="display">You're <span class="grad">connected</span></h1>
-    <p class="lede">Their answer reached the eg-net tab that created the invite.
-      <b>Chat, People and Sites live there</b> — switch back to that tab (or the
-      home-screen app) to see your mesh.</p>
+    <h1 class="display" id="replyTitle">Reply waiting</h1>
+    <p class="lede" id="replyHelp"></p>
+    <button id="replyCopy">Copy reply link</button>
   </div>
   <div class="panel">
-    <h2>Your mesh is in the other tab</h2>
+    <h2>Return to the inviting tab</h2>
     <div class="steps">
       <div class="step"><span class="num">1</span>
         <div class="sc"><div class="tx"><span class="tag">chat</span>
@@ -1877,52 +1877,88 @@ function inviteReplyLink(blob){
     : '#r=' + blob;
 }
 
-let ansBC = null, ansAckCollect = null;
-function answerChannel(){
-  if (typeof BroadcastChannel === 'undefined') return null;
-  if (!ansBC){
-    ansBC = new BroadcastChannel('eg-net');
-    ansBC.onmessage = async (e) => {
-      const d = e.data || {};
-      if (d.t === 'answer' && pendingInvites.size){
-        let mine = null;
-        try { mine = decode(d.blob); } catch { return; }
-        if (mine.q && !pendingInvites.has(mine.q)) return;   // someone else's invite — stay silent
-        let ok = true, err = null;
-        try { await completeInvite(d.blob); }
-        catch(ex){ ok = false; err = ex.message; }
-        if (ok){
-          $('#overlay').classList.add('hidden');
-          toast('Connected — your friend tapped their reply link');
-        }
-        try { ansBC.postMessage({t:'answer-ack', ok, err}); } catch {}
-      } else if (d.t === 'answer-ack' && ansAckCollect){
-        ansAckCollect(d);
-      }
-    };
+const ANSWER_MAIL = 'eg-net:reply:';
+const ANSWER_TTL = 10 * 60 * 1000;
+let ansBC = null, ansAckCollect = null, answerListenerStarted = false;
+const answerBusy = new Set();
+function sendAnswerPacket(d){
+  try { ansBC?.postMessage(d); } catch {}
+  try { localStorage.setItem(ANSWER_MAIL + d.r + ':' + d.t, JSON.stringify({...d, at: Date.now()})); } catch {}
+}
+async function receiveAnswerPacket(d){
+  if (!d || !d.r || !d.at || Date.now() - d.at > ANSWER_TTL) return;
+  if (d.t === 'answer-ack') { ansAckCollect?.(d); return; }
+  if (d.t !== 'answer' || answerBusy.has(d.r) || !pendingInvites.size) return;
+  let offer;
+  try { offer = decode(d.blob); } catch { return; }
+  if (offer.q ? !pendingInvites.has(offer.q) : pendingInvites.size !== 1) return;
+  answerBusy.add(d.r);
+  let ok = true, err = null;
+  try { await completeInvite(d.blob); }
+  catch (e) { ok = false; err = e.message; }
+  sendAnswerPacket({t:'answer-ack', r:d.r, ok, err, at:Date.now()});
+  try { localStorage.removeItem(ANSWER_MAIL + d.r + ':answer'); } catch {}
+  answerBusy.delete(d.r);
+  if (ok){
+    $('#overlay').classList.add('hidden');
+    toast('Reply accepted — establishing the connection');
   }
+}
+function scanAnswerMail(){
+  try {
+    for (const key of Object.keys(localStorage)){
+      if (!key.startsWith(ANSWER_MAIL)) continue;
+      let d;
+      try { d = JSON.parse(localStorage.getItem(key)); } catch {}
+      if (!d || !d.at || Date.now() - d.at > ANSWER_TTL) localStorage.removeItem(key);
+      else receiveAnswerPacket(d);
+    }
+  } catch {}
+}
+function answerChannel(){
+  if (answerListenerStarted) return ansBC;
+  answerListenerStarted = true;
+  try {
+    ansBC = new BroadcastChannel('eg-net');
+    ansBC.onmessage = e => receiveAnswerPacket(e.data);
+  } catch {}
+  window.addEventListener('storage', e => {
+    if (e.key?.startsWith(ANSWER_MAIL) && e.newValue){
+      try { receiveAnswerPacket(JSON.parse(e.newValue)); } catch {}
+    }
+  });
+  window.addEventListener('focus', scanAnswerMail);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) scanAnswerMail();
+  });
+  setInterval(scanAnswerMail, 1000);
+  scanAnswerMail();
   return ansBC;
 }
 
 async function routeAnswerLink(blob){
-  const bc = answerChannel();
-  if (!bc){
-    toast('This reply needs the eg-net tab that created the invite — paste it there.');
-    return;
-  }
-  const verdict = await new Promise(res => {
-    let gotAny = false;
-    ansAckCollect = (d) => { gotAny = true; if (d.ok) res('ok'); };
-    try { bc.postMessage({t:'answer', blob}); } catch { res('none'); return; }
-    setTimeout(() => res(gotAny ? 'bad' : 'none'), 3000);
-  });
-  ansAckCollect = null;
-  if (verdict === 'ok'){
-    show('delivered');
-    toast('✓ delivered — your mesh is live');
-  }
-  else if (verdict === 'bad')   toast('That reply didn’t fit any waiting invite — create a fresh invite.');
-  else                          toast('No waiting eg-net tab found — open the tab where you created the invite.');
+  answerChannel();
+  const r = randHex(16);
+  show('delivered');
+  $('#replyTitle').textContent = 'Reply waiting';
+  $('#replyHelp').textContent = 'Switch back to the tab where you created the invite. This reply waits here for up to 10 minutes. Both tabs must be in the same browser storage; if you used an in-app browser or a separate home-screen app, copy the reply link and paste it in the original inviting tab.';
+  $('#replyCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(inviteReplyLink(blob)); toast('Reply link copied'); }
+    catch { prompt('Copy this reply link', inviteReplyLink(blob)); }
+  };
+  ansAckCollect = d => {
+    if (d.r !== r) return;
+    if (d.ok){
+      $('#replyTitle').textContent = 'Reply accepted';
+      $('#replyHelp').textContent = 'Return to the original inviting tab for your mesh. The connection is still being established; People there shows when your friend is connected.';
+    } else {
+      $('#replyTitle').textContent = 'Reply could not be accepted';
+      $('#replyHelp').textContent = d.err || 'Create a fresh invite in the original tab.';
+    }
+    ansAckCollect = null;
+    try { localStorage.removeItem(ANSWER_MAIL + r + ':answer-ack'); } catch {}
+  };
+  sendAnswerPacket({t:'answer', r, blob, at:Date.now()});
 }
 
 async function checkHashAnswer(){
